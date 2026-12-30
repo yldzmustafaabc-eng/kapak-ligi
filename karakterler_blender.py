@@ -149,7 +149,7 @@ def nokta(d, c):
     x, y, z = d; r = math.hypot(x, y); rr = r**(.74 if z > 0 else .60) if r > 0 else 0; ux, uy = (x/r, y/r) if r > 1e-6 else (0, 0)
     q_ = (abs(ux)**2.3+abs(uy)**2.3)**(-1/2.3) if r > 1e-6 else 1; q_ = 1+(q_-1)*(1 if uy < 0 else .4); ux, uy = ux*q_, uy*q_   # one dogru duz yuz
     Z = z*(.53 if z > 0 else .55); cn = c.get("cene", 1)
-    wx = ip(Z, [(-.55,.60*cn),(-.48,.70*cn),(-.40,.79*cn),(-.30,.885*(.4+.6*cn)),(-.19,.955),(-.05,1),(.14,1.035),(.30,1.05),(.53,1)])
+    wx = ip(Z, [(-.55,.68*cn),(-.48,.775*cn),(-.40,.85*cn),(-.30,.92*(.4+.6*cn)),(-.19,.955),(-.05,1),(.14,1.035),(.30,1.05),(.53,1)])
     wy = ip(Z, [(-.55,.70),(-.40,.84),(-.22,.93),(0,.98),(.2,1.02),(.53,1)])
     X, Y = .455*wx*ux*rr, .46*wy*uy*rr
     if Y > 0: Y *= 1.02+.06*max(0, z); 
@@ -162,7 +162,7 @@ def nokta(d, c):
         f += .017*G(a, Z, XG, ZG-.004, .06, .034)                      # goz kuresi
         f += .030*G(a, Z, .235, -.185, .13, .085)                      # elmacik
         f -= .010*G(a, Z, .27, -.34, .08, .06)                         # yanak cukuru
-        n = c.get("burun", 1); f += .030*n*G(X, Z, 0, -.172, .050, .042)+.010*n*G(X, Z, 0, -.09, .030, .07)   # yalniz yumusak bir burun ucu
+        n = c.get("burun", 1); f += .046*n*G(X, Z, 0, -.170, .052, .044)+.010*n*G(X, Z, 0, -.09, .030, .07)   # yalniz yumusak bir burun ucu
         f += .024*G(X, Z, 0, ZA+.005, .15, .08)
         w = c["agiz"][0]
         if a < w*1.12:
@@ -203,6 +203,16 @@ def gurultu(h, w, k):
     g = rs.random((h//k+3, w//k+3)); y, x = np.linspace(0, h/k, h), np.linspace(0, w/k, w); yi, xi = y.astype(int), x.astype(int); fy, fx = (y-yi)[:, None], (x-xi)[None]
     fy, fx = fy*fy*(3-2*fy), fx*fx*(3-2*fx); a, b = g[yi][:, xi], g[yi][:, xi+1]; c, d = g[yi+1][:, xi], g[yi+1][:, xi+1]
     return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy
+CIZGI = []
+def sacSiniri(c, X, Z):
+    """Her piksel icin sac cizgisinin yuksekligi"""
+    zs = np.linspace(-.50, .52, 90); az = np.linspace(0, 86, 60); T_ = np.zeros((90, 256)); xs = np.linspace(0, UVK/2, 256)
+    for i, zz in enumerate(zs):
+        d = zz/(.53 if zz > 0 else .55); q = math.sqrt(max(0, 1-d*d)); px = []; cz = []
+        for a in az: p = nokta((q*math.sin(math.radians(a)), -q*math.cos(math.radians(a)), d), c); px.append(p.x); cz.append(CIZGI[0](a, p, a))
+        px = np.maximum.accumulate(px); T_[i] = np.interp(xs, px, cz)
+    fi = np.clip((Z-zs[0])/(zs[-1]-zs[0])*89, 0, 88.999); fj = np.clip(np.abs(X)/(UVK/2)*255, 0, 254.999); i, j = fi.astype(int), fj.astype(int); u, v = fi-i, fj-j
+    return (T_[i, j]*(1-u)+T_[i+1, j]*u)*(1-v)+(T_[i, j+1]*(1-u)+T_[i+1, j+1]*u)*v
 def yuzBoya(c):
     H = 1024; ax = (np.arange(H)+.5)/H*UVK-UVK/2; X, Z = np.meshgrid(ax, ax); A = np.abs(X); SG = np.sign(X)
     ten = rgb(c["ten"]); koyu = ten*np.array([.74, .56, .47]); kil = rgb(c["sac"]); kasr = rgb(c.get("kas", c["sac"]))
@@ -211,7 +221,8 @@ def yuzBoya(c):
     g2 = lambda cx, cz, sx, sz: np.exp(-((A-cx)/sx)**2-((Z-cz)/sz)**2)
     kat(g2(.25, -.19, .12, .085), ten*np.array([1.06, .82, .70]), .42); kat(g2(0, -.165, .05, .035), ten*np.array([1.05, .84, .75]), .35); kat(g2(0, .27, .24, .13), np.minimum(1, ten*1.09), .5)
     kat(g2(XG, ZG+.012, .115, .06), koyu, .5); kat(g2(0, -.212, .040, .011), koyu, .40); kat(g2(.018, -.203, .009, .004), koyu*.6, .45)
-    kat(S(-.47-Z+.1*A, .16), koyu, .25); kat(S(A-.36, .22)*S(.25-Z, .3), koyu, .20)
+    kat(S(-.50-Z+.1*A, .16), koyu, .10); kat(S(A-.38, .22)*S(.25-Z, .3), koyu, .12)
+    kat(np.exp(-((A-.050)/.016)**2-((Z+.170)/.034)**2), koyu, .30); kat(g2(0, -.150, .018, .020), np.minimum(1, ten*1.2), .55)
     ince = gurultu(H, H, 3); orta = gurultu(H, H, 9); im *= (1+.035*(orta-.5))[..., None]
     # sakal golgesi / sakal
     sk = c.get("sakal", 0)
@@ -259,6 +270,9 @@ def yuzBoya(c):
     if c.get("cizgi"): 
         for q_ in (.21, .255): kat(np.exp(-((Z-q_-.0-.02*np.cos(X*9))/.006)**2)*S(.24-A, .1), koyu, .5)
         kat(np.exp(-((A-.275)/.03)**2)*(np.exp(-((Z-.02)/.005)**2)+np.exp(-((Z+.012)/.005)**2)), koyu, .4)
+    if CIZGI:
+        cz = sacSiniri(c, X, Z); tl = .010*(gurultu(H, H, 6)-.5)+.012*(gurultu(H, H, 22)-.5)
+        kat(S(Z-cz+.045, .07), koyu, .38); kat(S(Z-cz+.022+tl, .012), kil*.86, 1)
     # kazinmis / dipten sac
     arka = np.ones((H, 512, 3))*ten; ab = np.linspace(-UVK/2, UVK/2, 512); XB, ZB = np.meshgrid(ab, ax); 
     if c.get("kazi"):
@@ -268,8 +282,8 @@ def yuzBoya(c):
 def formaBoya(c):
     H = 512; ax = (np.arange(H)+.5)/H*2-1; X, Z = np.meshgrid(ax, ax); a, b = rgb(c["a"]), rgb(c["b"]); im = np.ones((H, H, 3))*a; d = c["desen"]; k2 = rgb(c.get("a2", c["b"]))
     m = {"duz": 0*X, "cizgi": S(np.sin(X*17)-.1, .25), "kusak": S(.17-np.abs(Z*.75-X-.05), .02), "bant": S(.15-np.abs(Z-.02), .02), "yaka": S(Z-(.42+np.abs(X)*.7), .02), "omuz": S(Z-.52, .02), "capraz": S(np.sin((X+Z)*15), .3)*.5, "yan": S(np.abs(X)-.60, .03), "kademe": np.clip((.1-Z)*.9, 0, 1), "ince": S(np.sin(X*34)-.86, .15)}[d]
-    im = im*(1-m[..., None])+k2*m[..., None]; f = gurultu(H, H, 90); im *= (1+.16*(np.sin((Z*7+X*3*np.sign(X)+f*9))*.5)*S(-Z+.25, .9)+.05*(np.indices((H, H)).sum(0) % 4 < 2)-.025)[..., None]
-    im *= (1-.30*S(-Z-.72, .35))[..., None]
+    im = im*(1-m[..., None])+k2*m[..., None]; f = gurultu(H, H, 90); im *= (1+.10*(np.sin((Z*7+X*3*np.sign(X)+f*9))*.5)*S(-Z+.25, .9)+.05*(np.indices((H, H)).sum(0) % 4 < 2)-.025)[..., None]
+    im *= (1-.12*S(-Z-.72, .35))[..., None]
     for q in (.70, .755): im = im*(1-(S(.012-np.abs(X-.42-(Z-.5)*0), .01)*0)[..., None])
     cr = np.sqrt(((X-.36)/.9)**2+(Z-.38)**2); r_ = S(.085-cr, .01)[..., None]; im = im*(1-r_)+b*r_; r_ = S(.066-cr, .01)[..., None]; im = im*(1-r_)+rgb("ff5a36")*r_; r_ = S(.03-cr, .01)[..., None]; im = im*(1-r_)+r_
     return np.clip(im, 0, 1)
@@ -312,7 +326,8 @@ def sac(h, c, H, H2):
     def pt(az, el, k): return nokta(yon(az, el), c)*(1+k)
     def kabuk(cizgi, kal, tel=0, frek=30, m=H, kabarik=0, tara=0, gir=.94, sr=.05, faz=None):
         """Sac kabugu: tel derinliginde oluklarla iri tutamlara bolunur. faz(p,d) tutamlarin akis yonu"""
-        ds, fs = izgara(80, 46, .15); vs, on = [], []
+        if not CIZGI: CIZGI.append(cizgi)
+        ds, fs = izgara(88, 52, .15); vs, on = [], []
         for d in ds:
             p = nokta(d, c); az = math.degrees(math.atan2(d[0], -d[1])); cz = cizgi(abs(az), p, az); e = max(0, min(1, (p.z-cz)/sr+.5)); e = e*e*(3-2*e)
             ph = faz(p, d) if faz else frek*(math.atan2(p.x, p.z+.12) if tara == 0 else math.atan2(p.x, -p.y) if tara == 1 else p.x*5+p.z*2)
@@ -419,16 +434,16 @@ def make(c, x):
     hips = Part(n("hips"), root, (0, 0, zh)).build()
     # ---- govde: V hatli, kumas kivrimli
     t = Part(n("torso"), hips); M, N = 40, 22; WS = .55+.45*W
-    prof = [(-.10,.236),(-.04,.234),(.06,.222),(.18,.218),(.3,.226),(.38,.228),(.44,.212),(.485,.168),(.52,.11),(.545,.080)]
+    prof = [(-.10,.254),(-.04,.246),(.06,.222),(.18,.218),(.3,.226),(.38,.228),(.44,.212),(.485,.168),(.52,.11),(.545,.080)]
     rad = lambda z: ip(z, prof); sx, sy = WS*1.04, (.74+.10*W)*(.75+.25*W); vs, fs, uv = [], [], []
     for i in range(N+1):
-        z = -.10+.645*i/N
+        z = -.060+.605*i/N
         for j in range(M):
             a = math.tau*j/M; ca, sa = math.cos(a), math.sin(a); k = (abs(ca)**2.5+abs(sa)**2.5)**(-1/2.5); r = rad(z)*k
             r *= 1+.034*math.sin(a*4+z*24)*max(0, min(1, (.28-z)/.2))+.012*math.sin(a*9-z*18)*max(0, min(1.6, (.1-z)*8))+.018*math.sin(a*3-z*34)*math.exp(-((z-.33)/.08)**2)
             y = r*sa*sy; 
             if sa < 0: y -= .022*W*math.exp(-((z-.36)/.09)**2-((abs(ca)-.42)/.35)**2)   # gogus
-            vs.append((r*ca*sx, y, z+(.02*math.sin(a*3) if i == 0 else 0)))
+            vs.append((r*ca*sx, y, z+(.005*math.sin(a*3) if i == 0 else 0)))
     for i in range(N):
         for j in range(M): f = (i*M+j, i*M+(j+1) % M, (i+1)*M+(j+1) % M, (i+1)*M+j); fs.append(f); uv.append([(vs[q][0]/(.27*sx)/2+.5, (vs[q][2]-.25)/.31/2+.5) for q in f])
     t.add(vs, fs, F, uv)
@@ -441,9 +456,9 @@ def make(c, x):
     q_ = .60+.40*W
     for sd, q in (("L", 1), ("R", -1)):
         lp = Part(n("leg"+sd), hips, (q*.112*WS, 0, -.05)); r = .098*q_
-        lp.tube([(0,0,.05),(q*.012,0,-.08*L),(q*.018,0,-.165*L)], [r*1.20,r*1.48,r*1.72], Sh, 20, .95, uc=.1); lp.tube([(q*.017,0,-.150*L),(q*.018,0,-.166*L)], [r*1.71,r*1.74], B if c["b"] != c["s"] else A, 20, .95, uc=.02)
-        lp.tube([(0,0,-.05),(0,-.012,-.15*L),(0,-.004,-.27*L)], [r*1.12,r*1.08,r*.80], skin, 18); lo = lp.build()
-        s_ = Part(n("shin"+sd), lo, (0, 0, -.27*L)); s_.ell((0,-.02,.0), (r*.72,r*.74,r*.8), skin, 14, 10)
+        lp.tube([(0,0,.05),(q*.012,0,-.08*L),(q*.018,0,-.165*L)], [r*1.02,r*1.34,r*1.62], Sh, 20, .95, uc=.1); lp.tube([(q*.017,0,-.150*L),(q*.018,0,-.166*L)], [r*1.61,r*1.64], B if c["b"] != c["s"] else A, 20, .95, uc=.02)
+        lp.tube([(0,0,-.05),(0,-.012,-.15*L),(0,-.004,-.27*L)], [r*1.12,r*1.08,r*.80], skin, 18); lp.ell((q*.018,0,-.166*L+.002), (r*1.42,r*1.35,.0062), mat("%02x%02x%02x" % tuple(int(v*110) for v in rgb(c["s"])), .9), 20, 6); lo = lp.build()
+        s_ = Part(n("shin"+sd), lo, (0, 0, -.27*L)); s_.ell((0,-.02,.0), (r*.81,r*.80,r*.9), skin, 18, 14)
         s_.tube([(0,0,.0),(0,0,-.05*L)], [r*.80,r*.84], skin, 16); s_.tube([(0,0,-.045*L),(0,.022,-.11*L),(0,.006,-.185*L),(0,0,-.25*L)], [r*.88,r*1.06,r*.80,r*.66], SO, 18)
         s_.tube([(0,0,-.040*L),(0,0,-.062*L)], [r*.95,r*.99], B, 18, uc=.15); zb = -.25*L-.012
         def bf(p): return (p.x*(1+.20*(-p.y/.18))*(1 if p.y < .05 else .92), p.y, max(p.z, -.052)*(1-.42*max(0, -p.y/.18)**1.5+.25*max(0, p.y/.18)))
@@ -454,10 +469,11 @@ def make(c, x):
         for a_ in (-1,1): s_.tube([(a_*.083*q_**.4,.03,zb+.02),(a_*.088*q_**.4,-.03,zb-.005),(a_*.094*q_**.4,-.09,zb-.028)], [.007,.012,.005], white, 6)
         s_.build()
     # ---- kol
+    ko = lambda h_: mat("%02x%02x%02x" % tuple(int(v*110) for v in rgb(h_)), .9)
     for sd, q in (("L", 1), ("R", -1)):
         r = .070*(.5+.5*W); up = Part(n("arm"+sd), hips, (q*(.196*sx+.002), 0, .425))
-        up.tube([(-q*.045,0,.028),(q*.012,0,-.02),(q*.045,0,-.10),(q*.058,0,-.155)], [r*1.15,r*1.42,r*1.56,r*1.86], A, 20, uc=.10); up.tube([(q*.056,0,-.148),(q*.059,0,-.164)], [r*1.89,r*1.92], B, 20, uc=.04)
-        up.tube([(q*.03,0,-.09),(q*.052,.004,-.17),(q*.062,0,-.25)], [r*1.12,r*1.16,r*.94], skin, 16); uo = up.build()
+        up.tube([(-q*.045,0,.028),(q*.012,0,-.02),(q*.045,0,-.10),(q*.058,0,-.155)], [r*1.15,r*1.40,r*1.50,r*1.68], A, 20, uc=.10); up.tube([(q*.056,0,-.148),(q*.059,0,-.164)], [r*1.70,r*1.72], B, 20, uc=.04)
+        up.tube([(q*.03,0,-.09),(q*.052,.004,-.17),(q*.062,0,-.25)], [r*1.12,r*1.16,r*.94], skin, 16); up.ell((q*.0592,0,-.1655), (r*1.56,r*1.56,.0052), ko(c["a"]), 20, 6); uo = up.build()
         fo = Part(n("fore"+sd), uo, (q*.062, 0, -.25)); fo.tube([(0,0,.012),(q*.004,-.006,-.07),(q*.006,-.01,-.19)], [r*.94,r*1.16,r*.78], skin, 16)
         gl = c.get("eldiven"); hm = mat(c["k"], .55) if gl else skin; g = 1.95 if gl else 1.72; hz = -.240
         if gl: fo.tube([(q*.004,-.008,-.135),(q*.006,-.01,-.185)], [r*1.24,r*1.20], white, 16, uc=.2)
@@ -470,7 +486,9 @@ def make(c, x):
     # ---- kafa
     neck = Part(n("neck"), hips, (0, 0, .625)).build(); neck.scale = (c.get("kafa", 1.04),)*3
     h = Part(n("head"), neck, (0, 0, .485)); H, H2 = mat(c["sac"], .42), mat(c["h2"], .42)
-    ds, fs = izgara(); vs = [nokta(d, c) for d in ds]; h.add(vs, fs, dokuMat("yuz_"+c["id"], yuzBoya(c), .46), kafaUV(vs, fs)); bvh = BVHTree.FromPolygons(vs, fs)
+    ds, fs = izgara(); vs = [nokta(d, c) for d in ds]; 
+    CIZGI.clear(); tm = Part("tm", None); tm.yuz = lambda x, z, off=0: Vector((x, -.42-off, z)); sac(tm, c, H, H2)
+    h.add(vs, fs, dokuMat("yuz_"+c["id"], yuzBoya(c), .46), kafaUV(vs, fs)); bvh = BVHTree.FromPolygons(vs, fs)
     def yuz(x, z, off=0): o = bvh.ray_cast(Vector((x,-3,z)), Vector((0,1,0)))[0]; return (o if o else Vector((x,0,z)))+Vector((0,-off,0))
     h.yuz = yuz; ic = mat("%02x%02x%02x" % tuple(int(v*255) for v in np.clip(rgb(c["ten"])*np.array([.86,.62,.56]), 0, 1)), .55)
     for q in (1,-1):       # kulak

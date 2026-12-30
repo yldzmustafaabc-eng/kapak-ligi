@@ -100,3 +100,6 @@ button:focus-visible{outline:3px solid var(--murek);outline-offset:3px}
 #sonOdul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:15px}#sonOdul li{display:flex;justify-content:space-between;gap:12px}#sonOdul .yok{color:var(--soluk)}#sonOdul .top{border-top:1px solid var(--cizgi);padding-top:7px;font-weight:700}
 .olcu{display:flex;align-items:center;gap:16px}.olcu .enerji{flex:1;font-size:14px}.olcu .enerji i{height:8px}.olcu .cosku{margin:0 auto}.olcu .cosku i{width:14px}
 @media(max-height:680px){#mac .sayfa{gap:8px;padding-top:10px}#mac .el{max-width:300px}#mac .yer .kart .t{display:none}#mac .yer .kart{grid-template-rows:minmax(0,1fr)}#macYazi{min-height:1.35em}}
+/* mac ani: arkada tribun var, yazilar beyaz hapta */
+#sut .skor{padding:0 12px}#sut .skor>span{justify-self:start;background:#ffffffe6;border-radius:16px;padding:5px 13px;font-size:14px;line-height:20px}#sut .skor>span:last-child{justify-self:end;padding-right:13px;margin-right:56px}
+#sut .tur:not(:empty){background:#ffffffe6;border-radius:14px;padding:3px 12px}

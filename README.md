@@ -14,6 +14,7 @@ Kurulum yok: `index.html` bir web sunucusundan açılınca çalışır. Örnek: 
 | `kurallar.js` | Oyunun bütün sayıları ve kuralları |
 | `oyun.js` | Ekranlar ve maç akışı |
 | `sahne.js` | 3D sahne, animasyonlar, AR |
+| `stadyum.js` | Tribün, seyirci, çim, gökyüzü |
 | `karakterler_blender.py` | Karakterleri Blender'da üreten kod |
 | `test-denge.js` | Zorluk benzetimi (`node test-denge.js 1`) |
 
