@@ -112,7 +112,7 @@
   async function macKur() {
     if (M?.faz === "vs") return; const kar = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), biz = D.kadro.filter(id => K[id].rol !== "kaleci"), kaleci = D.kadro.find(id => K[id].rol === "kaleci");
     const rk = R.rakip(D.lig), sec = r => { const l = kar(KARAKTERLER.filter(k => k.rol === r).map(k => k.id)); return l.find(id => !D.kadro.includes(id)) || l[0]; };
-    M = { lig: D.mac > 0, tur: 1, g: [0, 0], e: [0, 0], biz, kaleci, onlar: ["tank", "hizli", "kurucu", "golcu"].map(sec), rk: sec("kaleci"), d: [null, null, null], bot: null, zor: D.mac ? rk.zor : .05, rakip: D.mac ? rk.ad : "Isınma takımı", rg: R.rakipGel(D.mac ? rk : { art: {} }), golcu: null, faz: "vs", taktik: D.mac > 0 ? { kaptan: 1, gozcu: 1, ofsayt: 1, gazoz: 1 } : null, cosku: 0, st: { calim: 0, asist: 0, kurtaris: 0, kes: 0, super: 0, gol: 0 }, gorev: D.mac ? D.mac % R.GOREVLER.length : 0 };
+    M = { lig: D.mac > 0, tur: 1, g: [0, 0], e: [0, 0], biz, kaleci, onlar: ["tank", "hizli", "kurucu", "golcu"].map(sec), rk: sec("kaleci"), d: [null, null, null], bot: null, dk: 0, zor: D.mac ? rk.zor : .05, rakip: D.mac ? rk.ad : "Isınma takımı", rg: R.rakipGel(D.mac ? rk : { art: {} }), golcu: null, faz: "vs", taktik: D.mac > 0 ? { kaptan: 1, gozcu: 1, ofsayt: 1, gazoz: 1 } : null, cosku: 0, st: { calim: 0, asist: 0, kurtaris: 0, kes: 0, super: 0, gol: 0 }, gorev: D.mac ? D.mac % R.GOREVLER.length : 0 };
     // takimlar sahaya cikar: formalar burada hazirlanir
     $("vsRakip").textContent = M.rakip; $("vsO").innerHTML = $("vsB").innerHTML = ""; ekran("vs"); S.bos(); await bekle(60);
     await S.takimHazirla([M.kaleci, ...M.biz], [M.rk, ...M.onlar]); const m = M;
@@ -121,7 +121,7 @@
     Ses.duduk(); turBasla(); if (!D.nasil) nasil(true);
   }
   function turBasla(devam) {
-    M.faz = "plan"; M.sec = null;
+    M.faz = "plan"; M.sec = null; M.sure = M.kalan = R.hamleSuresi(M.zor, !M.lig);
     if (!devam) {
       M.d = [null, null, null]; M.kul = M.tsec = null; M.hiz = 1; M.olay = M.lig && M.tur > 1 ? R.olaySec(Math.random, M.olayOnce) : null; M.olayOnce = M.olay?.id;
       M.e = M.e.map(x => Math.min(AYAR.enerjiAzami, x + AYAR.enerjiTur + (M.olay?.enerji || 0)));
@@ -132,13 +132,34 @@
     const ac = M.acik.find(i => M.bot[i]), yener = ac != null && Object.values(ROLLER).find(r => r.yener === K[M.bot[ac]].rol)?.ad;
     yaz(M.olay ? `${M.olay.ad}! ${M.olay.koridor != null ? `${KOR[M.olay.koridor]} iki sayılır` : M.olay.is[0].toLocaleUpperCase("tr") + M.olay.is.slice(1)}.` : M.lig && M.tur === 2 ? `Görev: ${R.GOREVLER[M.gorev].ad.toLocaleLowerCase("tr")}. Taktiklerin aşağıda, her biri bir kez.` : `${K[M.bot[ac]].ad} açık oynuyor. Karşısına ${yener} koyarsan +${AYAR.ustunluk} güç alırsın.`);
   }
+  /* ---- sureler ---- mac saati hep akar: her tur 15 dakika; kart dizerken ayrica geri sayim vardir */
+  const saatYaz = () => { const s = M.tur > AYAR.tur && M.dk >= 90 ? "90:00" : `${String(Math.floor(M.dk)).padStart(2, "0")}:${String(Math.floor(M.dk % 1 * 60)).padStart(2, "0")}`; document.querySelectorAll(".saat").forEach(x => { if (x.textContent !== s) x.textContent = s; x.classList.toggle("son", M.dk >= 75); }); };
+  let saatT = performance.now();
+  setInterval(() => {
+    const t = performance.now(), dt = Math.min(.3, (t - saatT) / 1000); saatT = t; if (!M || M.faz === "vs" || M.faz === "son" || document.hidden) return;
+    const a = Math.min(90, (Math.min(M.tur, AYAR.tur) - 1) * AYAR.turDk), son = a + AYAR.turDk;
+    if (M.tur > AYAR.tur) M.dk = 90; else if (M.faz === "ara") M.dk = Math.min(son, M.dk + dt * 14); else if (M.dk < a) M.dk = Math.min(a, M.dk + dt * 20);
+    else if (M.faz === "plan" && !$("nasil").hidden) return; else M.dk = Math.min(a + { plan: 7, acil: 10, sut: 14.6 }[M.faz], M.dk + dt * (M.faz === "plan" ? 7 / M.sure : .9));
+    saatYaz(); if (M.faz !== "plan") return;
+    const once = Math.ceil(M.kalan); M.kalan -= dt; const sn = Math.max(0, Math.ceil(M.kalan)); $("sure").firstChild.style.width = Math.max(0, M.kalan / M.sure * 100) + "%"; $("sure").classList.toggle("az", sn <= 5);
+    if (sn !== once) { hazirYazi(); if (sn <= 5 && sn > 0) Ses.tik(); } if (M.kalan <= 0) { sr?.el?.remove(); sr = null; hazir(true); }
+  }, 100);
+  const hazirYazi = () => { $("sure").hidden = M.faz !== "plan"; $("bHazir").innerHTML = M.faz === "plan" ? `Hazır<em class="${M.kalan <= 5 ? "az" : ""}">${Math.max(0, Math.ceil(M.kalan))}</em>` : "Hızlandır"; };
+  async function duyuru(t, alt, ms = 1700) { const d = $("duyuru"); $("hukum").hidden = true; d.innerHTML = `<b>${t}</b>${alt || ""}`; d.hidden = false; await bekle(ms); d.hidden = true; }
+  async function saatiBitir() { M.faz = "ara"; const son = Math.min(M.tur, AYAR.tur) * AYAR.turDk; while (M.dk < son - .01) await bekle(60); }
+  // atakta oyalanma yok: sure dolunca bos doner
+  function sureli(soz, sn) {
+    const c = $("atakSure"); c.hidden = false; const an = c.firstChild.animate([{ width: "100%" }, { width: "0%" }], { duration: sn * 1000 }); let z;
+    return Promise.race([soz, new Promise(r => z = setTimeout(() => r(null), sn * 1000))]).then(v => { clearTimeout(z); an.cancel(); c.hidden = true; if (v == null) { cozNisan = null; cek = null; S.nisanGoster(null); S.pasNisan(null); $("parmak").hidden = true; $("secim").hidden = true; } return v; });
+  }
+  const sureBitti = async () => { de(""); Ses.duduk(); await buyuk("Süre bitti!", false); };
   const yaz = t => { $("macYazi").textContent = t; };
   const harcanan = () => M.d.reduce((t, x) => t + (x ? K[x].bedel : 0), 0);
   function skor() { $("sMac").textContent = $("sSut").textContent = $("sSon").textContent = `${M.g[0]} : ${M.g[1]}`; $("macTur").textContent = `${M.rakip}, ${M.tur > AYAR.tur ? "penaltılar" : `${M.tur}. tur / ${AYAR.tur}`}`; document.querySelectorAll(".cosku").forEach(c => { c.innerHTML = `${M.cosku > 2 ? "Süper vuruş hazır" : "Coşku"}${[0, 1, 2].map(i => `<i class="${i < M.cosku ? "d" : ""}"></i>`).join("")}`; }); }
   const karsiH = (a, b, kz) => `<b class="o ${kz < 0 ? "k" : ""}">${sayi(b)}</b><b class="b ${kz > 0 ? "k" : ""}">${sayi(a)}</b>`;
   function nasil(ac) {
     $("nasil").hidden = !ac; if (!ac) { D.nasil = 1; kaydet(); return; }
-    $("nasilL").innerHTML = ["Her koridorda senin kartınla rakibin kartı karşılaşır.", "Kartın sol üstündeki sayı güçtür. Büyük olan koridoru alır.", "Daha çok koridor alan takım atağa çıkar."].map(x => `<li>${x}</li>`).join("");
+    $("nasilL").innerHTML = ["Her koridorda senin kartınla rakibin kartı karşılaşır.", "Kartın sol üstündeki sayı güçtür. Büyük olan koridoru alır.", "Daha çok koridor alan atağa çıkar. Eşitse toplam güce bakılır.", "Süre dolunca takım sahaya olduğu gibi çıkar."].map(x => `<li>${x}</li>`).join("");
     $("nasilD").innerHTML = ["tank", "golcu", "kurucu", "hizli", "tank"].map(r => `<b>${ROLLER[r].ad}</b>`).join("<i></i>"); $("nasilP").textContent = `Ok yönündeki rolü yenen oyuncu +${AYAR.ustunluk} güç alır. Pembe senin takımın, mavi rakip.`;
   }
   function macCiz() {
@@ -152,7 +173,7 @@
     $("taktik").hidden = !M.taktik; $("taktik").innerHTML = M.taktik ? Object.entries(R.TAKTIK).map(([t, x]) => `<button data-t="${t}" class="${M.kul?.tip === t ? "aktif" : M.tsec === t ? "sec" : !M.taktik[t] || M.kul ? "bitti" : ""}" aria-label="${x.ad}: ${x.is}"><svg viewBox="0 0 24 24" width="24" height="24">${IKON[t]}</svg>${x.ad}</button>`).join("") : "";
     $("enerji").innerHTML = M.lig ? `<span>Enerji ${kalan}</span>` + Array.from({ length: AYAR.enerjiAzami }, (_, i) => `<i class="${i < kalan ? "d" : i < M.e[0] ? "h" : ""}"></i>`).join("") : ""; $("enerji").hidden = !M.lig;
     $("el").innerHTML = M.biz.map(id => kart(id, { t: "b", enerji: M.lig, c: (M.sec === id ? "sec " : "") + (M.d.includes(id) || (M.lig && K[id].bedel > kalan) ? "soluk" : "") })).join("");
-    $("bHazir").textContent = M.faz === "plan" ? "Hazır" : "Hızlandır"; $("bHazir").disabled = M.faz === "plan" && !(M.lig ? h : M.d.every(Boolean));
+    hazirYazi(); $("bHazir").disabled = M.faz === "plan" && !(M.lig ? h : M.d.every(Boolean));
   }
   function yerlestir(id, i) {
     const eski = M.d.indexOf(id), y = [...M.d]; if (eski >= 0) { y[eski] = y[i]; } y[i] = id;
@@ -189,9 +210,9 @@
   $("bNasil").onclick = () => { Ses.tik(); nasil(true); }; $("bNasilK").onclick = () => { Ses.tik(); nasil(false); };
 
   // Carpisma adim adim: once ana guc, sonra eklenen her puan, sonra koridorun sahibi
-  async function hazir() {
+  async function hazir(doldu) {
     if (M.faz === "acil") { M.hiz = .2; return; } if (M.faz !== "plan") return; M.faz = "acil"; M.sec = M.tsec = null; const ak = ms => bekle(ms * M.hiz); macCiz(); if (M.lig) { M.e[0] -= harcanan(); M.e[1] -= M.bot.reduce((t, x) => t + (x ? K[x].bedel : 0), 0); }
-    const s = R.carpis(M.d, M.bot, D.gel, M.rg, { olay: M.olay, kaptan: M.kul?.tip === "kaptan" ? M.kul.k : null, rKaptan: M.rKaptan }), kor = [...document.querySelectorAll(".kor")]; yaz("Kartlar açılıyor...");
+    const s = R.carpis(M.d, M.bot, D.gel, M.rg, { olay: M.olay, kaptan: M.kul?.tip === "kaptan" ? M.kul.k : null, rKaptan: M.rKaptan }), kor = [...document.querySelectorAll(".kor")]; yaz(doldu === true ? "Süre doldu! Takım böyle çıkıyor." : "Kartlar açılıyor..."); if (doldu === true) { Ses.duduk(); await ak(900); }
     for (let i = 0; i < 3; i++) {
       const k = s.koridor[i], a = kor[i].querySelector(".a"), b = kor[i].querySelector(".b"), o = kor[i].querySelector(".karsi"), g = [k.pa[0]?.[1] || 0, k.pb[0]?.[1] || 0], ben = M.d[i] && K[M.d[i]].ad, rak = M.bot[i] && K[M.bot[i]].ad; kor[i].classList.add("sira");
       await ak(300); a.innerHTML = M.bot[i] ? kart(M.bot[i], { enerji: M.lig, gel: M.rg, t: "o" }) : "Boş"; Ses.tik(); o.innerHTML = karsiH(g[0], g[1], 0); yaz(`${KOR[i]}: ${ben ? `${ben} ${sayi(g[0])}` : "sen yoksun"}, ${rak ? `${rak} ${sayi(g[1])}` : "rakip yok"}`); await ak(750);
@@ -206,10 +227,11 @@
     const huk = $("hukum"), ofsayt = s.taraf < 0 && M.kul?.tip === "ofsayt"; huk.className = s.taraf > 0 || ofsayt ? "b" : s.taraf ? "o" : ""; huk.innerHTML = `<span>Koridorlar<b><i>${s.sayi[0]}</i><i>${s.sayi[1]}</i></b></span>${ofsayt ? "Ofsayt! Atak iptal" : s.taraf > 0 ? "Atak senin!" : s.taraf ? "Atak rakibin" : "Atak yok"}`; huk.hidden = false; if (ofsayt) Ses.duduk(); else if (s.taraf > 0) Ses.parla();
     if (s.koridor.some(k => k.ustun > 0 && k.kazanan > 0)) coskuArt();
     const pz = s.taraf && !ofsayt ? R.pozisyon(s, s.taraf > 0 ? M.d : M.bot, s.taraf > 0 ? D.gel : M.rg) : null;
-    yaz(ofsayt ? "Bayrak kalktı, rakibin atağı durdu." : !s.taraf ? "Koridorlar eşit bölündü, kimse atağa çıkamadı." : `${s.taraf > 0 ? "Atak senin" : "Atak rakibin"}: ${{ frikik: "serbest vuruş!", karsi: pz.depar ? `${K[pz.depar].ad} depar attı!` : "savunma dağıldı!", merkez: "ortadan geliniyor.", kanat: "kanattan geliniyor." }[pz.tip]}`); skor(); await bekle(1900);
+    yaz(ofsayt ? "Bayrak kalktı, rakibin atağı durdu." : !s.taraf ? "Tam eşitlik, kimse atağa çıkamadı." : s.esitlik ? `Koridorlar eşit, toplam gücü yüksek olan ${s.taraf > 0 ? "sensin" : "rakip"}!` : `${s.taraf > 0 ? "Atak senin" : "Atak rakibin"}: ${{ frikik: "serbest vuruş!", karsi: pz.depar ? `${K[pz.depar].ad} depar attı!` : "savunma dağıldı!", merkez: "ortadan geliniyor.", kanat: "kanattan geliniyor." }[pz.tip]}`); skor(); await bekle(1900);
     if (s.taraf > 0) await atak(s, pz); else if (s.taraf && !ofsayt) await savun(s, pz);
-    if (Math.max(...M.g) >= AYAR.golSiniri || (M.tur >= AYAR.tur && M.g[0] !== M.g[1])) return bitir();
-    if (++M.tur > AYAR.tur) return penaltilar();
+    if (M.tur === AYAR.tur / 2 || M.tur === AYAR.tur) { ekran("mac"); S.bos(); await saatiBitir(); Ses.duduk(); }
+    if (M.tur >= AYAR.tur) { const es = M.g[0] === M.g[1]; await duyuru(es ? "90 dakika doldu" : "Maç bitti!", es ? "Skor eşit, penaltılara gidiyoruz" : `${M.g[0]} : ${M.g[1]}`, 2000); if (!es) return bitir(); M.tur++; return penaltilar(); }
+    if (M.tur === AYAR.tur / 2) await duyuru("Devre arası", `${M.g[0]} : ${M.g[1]}`); M.tur++;
     turBasla();
   }
   async function penaltilar() {
@@ -232,13 +254,14 @@
     const kanat = pz.tip === "kanat", veren = kanat ? enIyi(s.alan.filter(i => i !== 1).map(i => M.d[i]), "pas") : enIyi(s.alan.map(i => M.d[i]), "pas"), solo = kanat ? "dar" : "uzak", vuran = kanat ? veren : s.vuran;
     sahneAc(kanat ? `${K[veren].ad} kanatta` : `${K[veren].ad} ortada`); S.sutSahnesi(vuran, M.rk, { biz: true, poz: solo, yan: pz.yan, sav: kar4(M.onlar, 2), hiz: kaos() });
     de("Atağı nasıl bitireceksin?");
-    const digerleri = M.biz.filter(x => x !== veren), c = await sec2(["Kendin vur", kanat ? "Dar açıdan" : "Uzaktan"], kanat ? ["Orta aç", "Kafa vuruşu"] : ["Ara pası", "Arkadaşını kaçır"], ["Çalım at", "İki kişiyi geç"]);
+    const digerleri = M.biz.filter(x => x !== veren), c = await sureli(sec2(["Kendin vur", kanat ? "Dar açıdan" : "Uzaktan"], kanat ? ["Orta aç", "Kafa vuruşu"] : ["Ara pası", "Arkadaşını kaçır"], ["Çalım at", "İki kişiyi geç"]), R.KARAR);
+    if (c == null) { Ses.eyvah(); return buyuk("Topu kaptırdın!", false); }
     if (c === 2) return calim([...s.alan.map(i => M.d[i])].sort((a, b) => R.calimSuresi(b, M.zor, D.gel) - R.calimSuresi(a, M.zor, D.gel))[0]);
     if (!c) return sut(vuran, solo, { yan: pz.yan });
     if (kanat) return kafa(veren, enIyi(digerleri, "sut"), pz.yan);
     const alan = [...digerleri].sort((a, b) => bizde(b, "sut") - bizde(a, "sut")).slice(0, 2);
     sahneAc(`${K[veren].ad} pas veriyor`); S.pasSahnesi({ veren, alan, sav: kar4(M.onlar, M.zor > .55 ? 3 : 2), hiz: kaos(), bizim: true }); de("Toptan koşan arkadaşına doğru çek. Koştuğu yerin önüne at!");
-    await bekle(500); parmak(); const n = await new Promise(r => cozNisan = { tip: "pas", r }); $("parmak").hidden = true; de("");
+    await bekle(500); parmak(); const n = await sureli(new Promise(r => cozNisan = { tip: "pas", r }), R.nisanSuresi(M.zor)); $("parmak").hidden = true; de(""); if (!n) return sureBitti();
     const y = await S.pasVer(n, R.pasSapma(bizde(veren, "pas"), yildiz(veren) && K[veren].rol === "kurucu"));
     if (y.tip !== "tamam") { Ses.eyvah(); return buyuk(y.tip === "kesildi" ? "Kesildi!" : "Pas kaçtı!", false); }
     Ses.parla(); await buyuk("Harika pas!", true, 700); return sut(y.id, "karsi", { asist: veren });
@@ -257,7 +280,7 @@
   async function sut(vuran, poz, o = {}) {
     const p = R.POZ[poz], rf = R.deger(M.rk, "refleks", M.rg); sahneAc(`${K[vuran].ad}, ${p.ad.toLocaleLowerCase("tr")}`); S.sutSahnesi(vuran, M.rk, { biz: true, poz, yan: o.yan, sav: kar4(M.onlar, p.sav), hiz: kaos() });
     const sup = M.cosku > 2; de((sup ? "Süper vuruş! " : "") + { penalti: "Toptan kaleye doğru çek, nişan aldığın yerde bırak.", uzak: "Savunmacıların arası açılınca vur!", dar: "Parmağını kavisli çek, top falso alsın.", karsi: "Kaleci açıldı, köşeyi bul!", frikik: "Barajın üstünden aşır ya da kavisle dolan." }[poz]);
-    await bekle(650); parmak(); const n = await new Promise(r => cozNisan = { tip: "sut", r }); $("parmak").hidden = true; de("");
+    await bekle(650); parmak(); const n = await sureli(new Promise(r => cozNisan = { tip: "sut", r }), R.nisanSuresi(M.zor)); $("parmak").hidden = true; de(""); if (!n) return sureBitti();
     const top = R.sutSapma(n, bizde(vuran, "sut"), n.hiz, sup ? .1 : p.sapma * (yildiz(vuran) && K[vuran].rol === "golcu" ? .5 : 1)), dalis = R.botDalis(Math.max(0, rf - (sup ? 5 : 0)), top, n.hiz);
     if (sup) { M.cosku = 0; skor(); Ses.parla(); }
     const sonuc = await S.sutCek(top, n.egri, (sup ? .8 : 1) * (1 - n.hiz * .38) * (p.z > 9 ? 1.2 : 1), dalis, () => !R.isabet(top) ? "disari" : R.kurtarir(rf - (sup ? 3 : 0), dalis, top, p.acik) ? "kurtaris" : "gol");
@@ -280,24 +303,43 @@
     return bizimSonuc(await S.sutCek(top, 0, .5, dalis, () => !R.isabet(top) ? "disari" : R.kurtarir(rf, dalis, top, true) ? "kurtaris" : "gol", true), vuran, { asist: veren, korner });
   }
 
-  /* ---- savunma ---- pasi kes, olmazsa topu havada gor ve kaleciyi ucur */
+  /* ---- savunma ---- rakip sut, pas, calim ya da ortayla gelir; once hucumu kes, olmazsa kaleciyi ucur */
+  const kapti = async m => { M.st.kes++; coskuArt(); if (M.lig) M.e[0] = Math.min(AYAR.enerjiAzami, M.e[0] + 1); skor(); Ses.parla(); return buyuk(m, true); };
   async function savun(s, pz) {
-    let poz = { frikik: "frikik", karsi: "karsi", merkez: "uzak", kanat: "dar" }[pz.tip], vuran = pz.depar || s.vuran;
-    if ((pz.tip === "merkez" || pz.tip === "kanat") && sallan() < .4 + M.zor * .25) {
-      const veren = s.alan.map(i => M.bot[i]).sort((a, b) => K[b].pas - K[a].pas)[0], alan = M.onlar.filter(x => x !== veren), kesen = enIyi(M.d.filter(Boolean).length ? M.d.filter(Boolean) : M.biz, "guc"), i = Math.floor(sallan() * 3);
-      sahneAc(`${K[veren].ad} pas arıyor`, false); S.pasSahnesi({ veren, alan, sav: [kesen], bizim: false }); de("Pas kime gidiyor? Top ayaktan çıkınca o oyuncuya dokun!"); await bekle(1500 + sallan() * 900);
+    const yol = M.sonHucum = R.hucumSec(pz.tip, M.sonHucum), saha = M.d.filter(Boolean).length ? M.d.filter(Boolean) : M.biz, savci = [...saha].sort((a, b) => bizde(b, "guc") - bizde(a, "guc")), gelen = s.alan.map(i => M.bot[i]);
+    if (yol === "pas") {
+      const veren = [...gelen].sort((a, b) => K[b].pas - K[a].pas)[0], alan = M.onlar.filter(x => x !== veren), i = Math.floor(sallan() * 3);
+      sahneAc(`${K[veren].ad} pas arıyor`, false); S.pasSahnesi({ veren, alan, sav: [savci[0]], bizim: false }); de("Pas kime gidiyor? Top ayaktan çıkınca o oyuncuya dokun!"); await bekle(1500 + sallan() * 900);
       const y0 = S.rakipPas(i, 1.15 - M.zor * .33 - R.deger(veren, "pas", M.rg) * .015); cozNisan = { tip: "kes" }; const y = await y0; cozNisan = null; de("");
-      if (y.tip === "kesildi") { M.st.kes++; coskuArt(); if (M.lig) M.e[0] = Math.min(AYAR.enerjiAzami, M.e[0] + 1); Ses.parla(); return buyuk("Kestin!", true); }
-      vuran = y.id; poz = "karsi"; await buyuk("Pas geçti!", false, 700);
+      if (y.tip === "kesildi") return kapti("Pası kestin!"); await buyuk("Pas geçti!", false, 700);
+      return sallan() < M.zor * .35 ? rakipCalim(y.id, savci.slice(0, 1)) : kurtar(y.id, "karsi");
     }
-    return kurtar(vuran, poz, pz.yan);
+    if (yol === "calim") return rakipCalim(pz.depar || [...gelen].sort((a, b) => (K[b].rol === "hizli") - (K[a].rol === "hizli") || K[b].sut - K[a].sut)[0], pz.tip !== "karsi" && M.zor < .6 ? [...savci, ...M.biz.filter(x => !savci.includes(x))].slice(0, 2) : savci.slice(0, 1));
+    if (yol === "orta") return rakipOrta(gelen, savci[0], pz.yan);
+    return kurtar(pz.depar || s.vuran, { frikik: "frikik", karsi: "karsi", merkez: "uzak", kanat: "dar" }[pz.tip], pz.yan);
   }
-  async function kurtar(vuran, poz, yan) {
-    const kl = M.kaleci, rf = bizde(kl, "refleks"), c = K[vuran].kose, sutu = R.deger(vuran, "sut", M.rg), p = R.POZ[poz]; sahneAc(`${K[vuran].ad}, ${p.ad.toLocaleLowerCase("tr")}`, false); S.sutSahnesi(vuran, kl, { poz, yan, sav: p.duvar ? kar4(M.biz, 3) : [] });
-    de(`Top havadayken gittiği yere dokun! ${K[vuran].ad} en çok ${["sol", "orta", "sağ"][c[0] + 1]} ${c[1] ? "üst" : "alt"} köşeyi sever.`); await bekle(1900 + sallan() * 900);
+  async function rakipCalim(id, sav) {
+    sahneAc(`${K[id].ad} çalımla geliyor`, false); de(M.zor > .2 ? "Sahteye kanma! Hangi yana fırlarsa oraya dokun." : "Hangi yana fırlarsa oraya dokun, topu kap!"); cozNisan = { tip: "calim" };
+    const y = await S.calimSahnesi({ vuran: id, sav, rakip: true, sure: R.mudahaleSuresi(sav[0], id, M.zor), sahte: R.sahte(M.zor) }); cozNisan = null; de("");
+    if (y.tip === "kesildi") return kapti("Topu kaptın!");
+    if (y.tip === "faul") { Ses.duduk(); await buyuk("Faul yaptın!", false, 1100); return y.no ? kurtar(id, "penalti") : kurtar(id, "frikik", sallan() < .5 ? -1 : 1); }
+    await buyuk("Geçti!", false, 700); return kurtar(id, "karsi");
+  }
+  async function rakipOrta(gelen, sav, yan) {
+    const veren = [...gelen].sort((a, b) => K[b].pas - K[a].pas)[0], vuran = M.onlar.filter(x => x !== veren).sort((a, b) => K[b].sut - K[a].sut)[0];
+    sahneAc(`${K[veren].ad} ortalıyor`, false); S.sutSahnesi(vuran, M.kaleci, { poz: "kafa", yan, es: sav }); de("Halka tam kapanınca dokun, topu uzaklaştır!"); await bekle(1300);
+    const iska = S.ortaAc(yan, 1.35 - M.zor * .35), n = await Promise.race([iska, new Promise(r => cozNisan = { tip: "uzak", r })]); cozNisan = null; de("");
+    if (n !== "iska" && Math.abs(n) < R.ortaPay(M.zor)) { S.uzaklastir(yan); return kapti("Uzaklaştırdın!"); }
+    return kurtar(vuran, "kafa", yan, true);
+  }
+  // hazirSahne: orta sahnesi zaten kurulu, kafa vurusu hemen gelir
+  async function kurtar(vuran, poz, yan, hazirSahne) {
+    const kl = M.kaleci, rf = bizde(kl, "refleks"), c = K[vuran].kose, sutu = R.deger(vuran, "sut", M.rg), p = R.POZ[poz];
+    if (hazirSahne) de("Kafa vuruyor, köşeye uç!"); else { sahneAc(`${K[vuran].ad}, ${p.ad.toLocaleLowerCase("tr")}`, false); S.sutSahnesi(vuran, kl, { poz, yan, sav: p.duvar ? kar4(M.biz, 3) : [] });
+      de(`Top havadayken gittiği yere dokun! ${K[vuran].ad} en çok ${["sol", "orta", "sağ"][c[0] + 1]} ${c[1] ? "üst" : "alt"} köşeyi sever.`); await bekle(1900 + sallan() * 900); }
     let top = R.sutSapma(R.botNisan(vuran), sutu, .6, .8), dalis = null; if (p.duvar) top.y = Math.max(1.75, top.y);
-    const egri = (sallan() - .5) * (1.5 + M.zor * 3), sure = R.topSuresi(sutu, M.zor) * ({ karsi: .88, uzak: 1.12, frikik: 1.12 }[poz] || 1);
-    const bitti = S.sutCek(top, egri, sure, null, () => !R.isabet(top) ? "disari" : dalis && R.kurtarir(rf, dalis, top, false) ? "kurtaris" : "gol"); S.ipucu(.12 + M.zor * .55);
+    const egri = hazirSahne ? 0 : (sallan() - .5) * (1.5 + M.zor * 3), sure = R.topSuresi(sutu, M.zor) * ({ karsi: .88, kafa: .85, uzak: 1.12, frikik: 1.12 }[poz] || 1);
+    const bitti = S.sutCek(top, egri, sure, null, () => !R.isabet(top) ? "disari" : dalis && R.kurtarir(rf, dalis, top, false) ? "kurtaris" : "gol", hazirSahne); S.ipucu(.12 + M.zor * .55);
     cozNisan = { tip: "dal", r: h => { const d = S.dalisYap(h); if (d) dalis = R.dalisUlas(rf, yildiz(kl), d.bas, h, d.kalan); } };
     const sonuc = await bitti; cozNisan = null; de("");
     if (sonuc === "gol") { M.g[1]++; M.rGolcu = vuran; skor(); Ses.eyvah(); return buyuk(dalis ? "Gol yedin!" : "Uçmadın!", false, 1700); }
@@ -308,6 +350,7 @@
     if (!cozNisan || e.target.closest("button")) return; const tip = cozNisan.tip;
     if (tip === "sut" || tip === "pas") { $("parmak").hidden = true; cek = { n: [[e.clientX, e.clientY, e.timeStamp]] }; return; }
     if (tip === "calim") { S.calimYon(e.clientX); return; }
+    if (tip === "uzak") { const h = S.ortaVur(); if (h == null) return; const c = cozNisan; cozNisan = null; Ses.tik(); return c.r(h); }
     if (tip === "kes") { if (S.pasKes(e.clientX, e.clientY)) Ses.tik(); return; }
     const p = S.kaledeNokta(e.clientX, e.clientY); if (!p) return; const h = { x: Math.max(-2.6, Math.min(2.6, p.x)), y: Math.max(.3, Math.min(2.3, p.y)) }, c = cozNisan; Ses.tik();
     if (tip === "kafa") { const t = S.ortaVur(); cozNisan = null; if (t == null) return; c.r({ ...h, hata: t }); } else c.r(h);
@@ -328,7 +371,7 @@
     $("sonBas").textContent = iyi ? "Kazandın!" : "Kaybettin";
     $("sonOdul").innerHTML = l.map(([a, v]) => `<li class="${v ? "" : "yok"}"><span>${a}</span><b>${v ? "+" + v : "Olmadı"}</b></li>`).join("") + `<li class="top"><span>Toplam ${D.kapak} kapağın var</span><b>+${t}</b></li>`;
     $("sonYazi").textContent = iyi && M.lig && son ? "Ligin zirvesindesin. Efsaneler rövanş istiyor!" : `Sıradaki rakip: ${R.rakip(D.lig).ad}. ${iyi ? "Daha zorlu geliyorlar." : "Kapaklarınla oyuncularını geliştir."}`;
-    skor(); ekran("son"); S.macSonu(iyi ? M.golcu || M.biz[0] : M.kaleci, iyi); iyi ? Ses.gol() : Ses.eyvah();
+    saatYaz(); skor(); ekran("son"); S.macSonu(iyi ? M.golcu || M.biz[0] : M.kaleci, iyi); iyi ? Ses.gol() : Ses.eyvah();
   }
 
   /* ---- dugmeler ---- */

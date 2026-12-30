@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Kapak Ligi, içecek kutusundan çıkan 3D futbolcularla oynanan telefon oyunu demosu. Oyuncu kutudaki QR'ı kamerayla okutur, AR karakter kutunun yanında belirir, 5 kartlık desteyi açar, kadrosunu kurar ve bota karşı üç koridorlu, hamle bazlı kart futbolu oynar; şutu parmağıyla çeker. Gri fotoğraf stüdyosu, tam boy karakterler, beyaz paneller, nar kırmızısı düğmeler. AR card football game, Clash benzeri taktik futbol.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Titan+One&display=swap">
-<link rel="stylesheet" href="stil.css?v=9">
+<link rel="stylesheet" href="stil.css?v=10">
 </head>
 <body>
 <div id="app" data-ekran="yukle">
@@ -45,11 +45,12 @@
 
   <section id="mac">
     <button id="bNasil" aria-label="Nasıl oynanır">?</button>
-    <div class="skor"><span>Sen</span><strong id="sMac">0 : 0</strong><span>Rakip</span></div>
+    <div class="skor"><span>Sen</span><div class="orta"><strong id="sMac">0 : 0</strong><time class="saat"></time></div><span>Rakip</span></div>
     <p class="tur" id="macTur"></p>
     <div class="rakip" id="rakipEl"></div>
     <div class="sahakap"><div class="saha" id="saha"></div><p id="olay" hidden></p><div id="hukum" hidden aria-live="polite"></div></div>
     <div class="sayfa">
+      <div id="sure" hidden><i></i></div>
       <p id="macYazi" aria-live="polite"></p>
       <div class="olcu"><div class="enerji" id="enerji"></div><p class="cosku"></p></div>
       <div class="el" id="el"></div>
@@ -58,14 +59,17 @@
     <div id="nasil" hidden><div class="sayfa rulo"><div class="kurdele">Kartlar nasıl çarpışır?</div><ol id="nasilL"></ol><div class="dongu" id="nasilD"></div><p id="nasilP"></p><button class="ana" id="bNasilK">Anladım</button></div></div>
   </section>
 
-  <section id="sut"><div class="skor"><span>Sen</span><strong id="sSut">0 : 0</strong><span>Rakip</span></div>
+  <section id="sut"><div class="skor"><span>Sen</span><div class="orta"><strong id="sSut">0 : 0</strong><time class="saat"></time></div><span>Rakip</span></div>
     <p class="tur" id="sutAd"></p>
+    <div id="atakSure" hidden><i></i></div>
     <p class="balon" id="sutYazi" aria-live="polite"></p>
     <div id="parmak" hidden><svg viewBox="0 0 60 200" width="60" height="200"><path d="M30 190C30 130 44 80 30 18M16 34L30 14L44 34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div id="buyuk"></div><p class="cosku"></p><div class="secim" id="secim" hidden></div></section>
 
-  <section id="son" data-ust="104"><div class="skor"><span>Sen</span><strong id="sSon">0 : 0</strong><span>Rakip</span></div>
+  <section id="son" data-ust="104"><div class="skor"><span>Sen</span><div class="orta"><strong id="sSon">0 : 0</strong><time class="saat"></time></div><span>Rakip</span></div>
     <div class="sayfa rulo"><h2 class="kurdele" id="sonBas"></h2><ul id="sonOdul"></ul><p id="sonYazi"></p><div class="iki"><button class="yan" id="bKadroya">Kadrom</button><button class="ana" id="bTekrar">Yeni maç</button></div></div></section>
+
+  <div id="duyuru" hidden aria-live="assertive"></div>
 
   <button id="bSes" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sesDalga" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
 </div>
@@ -73,10 +77,10 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>window.OYUN_LINKI = /\.(github\.io|githack\.com)$/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/6HCxiGXjrvJhmnpvW9Y6Fh";</script>
-<script src="kurallar.js?v=9"></script>
-<script src="stadyum.js?v=9"></script>
-<script src="karakterler.js?v=9"></script>
-<script src="sahne.js?v=9"></script>
-<script src="oyun.js?v=9"></script>
+<script src="kurallar.js?v=10"></script>
+<script src="stadyum.js?v=10"></script>
+<script src="karakterler.js?v=10"></script>
+<script src="sahne.js?v=10"></script>
+<script src="oyun.js?v=10"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@
     { id: "kobra",    ad: "Kobra",     rol: "golcu",  aroma: "Nar",          renk: "#e0246a", guc: 5, sut: 8, pas: 6, bedel: 3, kose: [-1, 1],  soz: "Gözlüğümü çıkarmama değmez.", sevinc: 4 },
   ];
   const K = Object.fromEntries(KARAKTERLER.map(k => [k.id, k]));
-  const AYAR = { tur: 6, golSiniri: 3, enerjiTur: 6, enerjiAzami: 9, ustunluk: 3, kurucuDestek: 1, rakipKaptan: .7, kaleYarim: 2.8, kaleBoy: 2.6 };
+  const AYAR = { tur: 6, turDk: 15, enerjiTur: 6, enerjiAzami: 9, ustunluk: 3, kurucuDestek: 1, rakipKaptan: .7, kaleYarim: 2.8, kaleBoy: 2.6 };
 
   /* ---- gelisim: kapakla her oyuncunun tek tek ozelligi artar; 4 gelistirmede rolunun ustaligi acilir ---- */
   const GELISIM = { guc: 2, sut: 3, pas: 3, refleks: 3 }, UCRET = [20, 35, 55];
@@ -41,23 +41,23 @@
 
   /* ---- lig: kazandikca bir ust rakip ---- zor: hamle akli, art: butun oyuncularina eklenen puan */
   const RAKIPLER = [
-    { ad: "Mahalle Karması",   zor: .10, art: {  } },
-    { ad: "Sahil Takımı",      zor: .35, art: { guc: 1 } },
-    { ad: "Şimşekler",         zor: .50, art: { guc: 1, sut: 1 } },
-    { ad: "Gece Vardiyası",    zor: .70, art: { guc: 1, sut: 1, refleks: 1 } },
-    { ad: "Taş Ocağı",         zor: .60, art: { guc: 2 } },
-    { ad: "Kuzey Yıldızı",     zor: .78, art: { guc: 2, pas: 1, refleks: 1 } },
-    { ad: "Demir Bilekler",    zor: .85, art: { guc: 2, sut: 1, refleks: 1 } },
-    { ad: "Altın Kramponlar",  zor: .92, art: { guc: 2, sut: 2, refleks: 2 } },
-    { ad: "Yenilmezler",       zor: 1,   art: { guc: 3, sut: 2, refleks: 2 } },
-    { ad: "Efsaneler",         zor: 1,   art: { guc: 3, sut: 2, refleks: 3 } },
+    { ad: "Mahalle Karması",   zor: 0.25, art: {  } },
+    { ad: "Sahil Takımı",      zor: 0.48, art: { guc: 1 } },
+    { ad: "Şimşekler",         zor: 0.60, art: { guc: 2, sut: 1 } },
+    { ad: "Gece Vardiyası",    zor: 0.72, art: { guc: 2, sut: 1, refleks: 1 } },
+    { ad: "Taş Ocağı",         zor: .79, art: { guc: 2, refleks: 1 } },
+    { ad: "Kuzey Yıldızı",     zor: 0.82, art: { guc: 2, pas: 1, refleks: 1 } },
+    { ad: "Demir Bilekler",    zor: 0.88, art: { guc: 2, sut: 1, refleks: 1 } },
+    { ad: "Altın Kramponlar",  zor: 0.94, art: { guc: 2, sut: 2, refleks: 2 } },
+    { ad: "Yenilmezler",       zor: 1.00,   art: { guc: 3, sut: 2, refleks: 2 } },
+    { ad: "Efsaneler",         zor: 1.00,   art: { guc: 3, sut: 2, refleks: 3 } },
   ];
   const rakip = n => RAKIPLER[Math.min(n, RAKIPLER.length - 1)];
   const rakipGel = r => Object.fromEntries(KARAKTERLER.map(k => [k.id, r.art]));
   const GOREVLER = [
     { ad: "Pasla gol at",          ok: m => m.st.asist > 0 },
     { ad: "İki kurtarış yap",      ok: m => m.st.kurtaris > 1 },
-    { ad: "Rakibin pasını kes",    ok: m => m.st.kes > 0 },
+    { ad: "Rakipten iki top kap",  ok: m => m.st.kes > 1 },
     { ad: "Süper vuruşla gol at",  ok: m => m.st.super > 0 },
     { ad: "Bir golden fazla yeme", ok: m => m.g[1] < 2 },
     { ad: "Çalımla adam geç",    ok: m => m.st.calim > 0 },
@@ -97,10 +97,10 @@
       const A = guc(biz, onlar, i, gb, ek.kaptan), B = guc(onlar, biz, i, go, ek.rKaptan);
       return { a: A.t, b: B.t, pa: A.p, pb: B.p, kat: ek.olay?.id === "altin" && ek.olay.koridor === i ? 2 : 1, kazanan: Math.sign(A.t - B.t), ustun: !biz[i] || !onlar[i] ? 0 : ROLLER[K[biz[i]].rol].yener === K[onlar[i]].rol ? 1 : ROLLER[K[onlar[i]].rol].yener === K[biz[i]].rol ? -1 : 0 };
     });
-    const say = y => koridor.reduce((s, k) => s + (k.kazanan === y ? k.kat : 0), 0), sayi = [say(1), say(-1)], net = sayi[0] - sayi[1], taraf = Math.sign(net), t = taraf > 0 ? biz : onlar, g = taraf > 0 ? gb : go;
+    const say = y => koridor.reduce((s, k) => s + (k.kazanan === y ? k.kat : 0), 0), sayi = [say(1), say(-1)], net = sayi[0] - sayi[1], top = koridor.reduce((q, k) => q + k.a - k.b, 0), esitlik = !net && sayi[0] > 0 && !!top, taraf = Math.sign(net || (esitlik ? top : 0)), t = taraf > 0 ? biz : onlar, g = taraf > 0 ? gb : go;
     const alan = taraf ? [0, 1, 2].filter(i => koridor[i].kazanan === taraf) : [];
     const vuran = alan.map(i => t[i]).sort((x, y) => deger(y, "sut", g) - deger(x, "sut", g))[0] || null;
-    return { koridor, net, sayi, taraf, vuran, alan };
+    return { koridor, net, sayi, esitlik, taraf, vuran, alan };
   }
 
   /* ---- pozisyonlar ---- hangi koridorlari aldigin, atagin nasil gelisecegini belirler
@@ -169,6 +169,14 @@
   }
   // calim: savunmaci atilmadan once kac saniyen var
   const calimSuresi = (id, zor, gel) => .80 - zor * .30 + (K[id].rol === "hizli" ? .14 : 0) + (deger(id, "pas", gel) - 5) * .015;
+  /* ---- rakibin hucumu ---- her atakta bir yol secer, ayni yolu ust uste pek kullanmaz */
+  const HUCUM = { merkez: { sut: .22, pas: .42, calim: .36 }, kanat: { sut: .2, orta: .42, calim: .38 }, karsi: { sut: .55, calim: .45 }, frikik: { sut: 1 } };
+  const hucumSec = (tip, onceki, rnd = Math.random) => { const l = Object.entries(HUCUM[tip]).map(([a, p]) => [a, a === onceki && a !== "sut" ? p * .4 : p]), t = l.reduce((x, y) => x + y[1], 0); let q = rnd() * t; for (const [a, p] of l) if ((q -= p) <= 0) return a; return l[0][0]; };
+  // rakip gercekten firladiktan sonra kac saniyen var; sahte: once obur yana aldatma ihtimali
+  const mudahaleSuresi = (id, rakip, zor) => .86 - zor * .30 + (K[id].rol === "tank" ? .06 : 0) - (K[rakip].rol === "hizli" ? .06 : 0), sahte = zor => .25 + zor * .6;
+  const ortaPay = zor => .21 - zor * .09; // ortayi uzaklastirmak icin dokunma payi (saniye)
+  // sureler (saniye): kart dizme, atakta karar, nisan
+  const hamleSuresi = (zor, ilk) => ilk ? 40 : Math.round(24 - zor * 9), KARAR = 6, nisanSuresi = zor => 8 - zor * 3;
   const topSuresi = (sut, zor) => 1.42 - Math.min(11, sut) * .045 - zor * .14; // rakip sutunun havada kaldigi saniye
   function botNisan(id, rnd = Math.random) {
     let k = K[id].kose;
@@ -181,5 +189,5 @@
     if (ilk) p[4] = "alev";
     return p;
   }
-  g.Kurallar = { ROLLER, KARAKTERLER, K, AYAR, GELISIM, USTALIK, OLAYLAR, olaySec, TAKTIK, calimSuresi, RAKIPLER, GOREVLER, ODUL, POZ, artis, deger, toplam, usta, ucret, rakip, rakipGel, pozisyon, carpis, dizilisler, botHamle, sutSapma, pasSapma, isabet, uzanma, kurtarir, botDalis, dalisUlas, topSuresi, botNisan, paket };
+  g.Kurallar = { ROLLER, KARAKTERLER, K, AYAR, GELISIM, USTALIK, OLAYLAR, olaySec, TAKTIK, calimSuresi, hucumSec, mudahaleSuresi, sahte, ortaPay, hamleSuresi, KARAR, nisanSuresi, RAKIPLER, GOREVLER, ODUL, POZ, artis, deger, toplam, usta, ucret, rakip, rakipGel, pozisyon, carpis, dizilisler, botHamle, sutSapma, pasSapma, isabet, uzanma, kurtarir, botDalis, dalisUlas, topSuresi, botNisan, paket };
 })(typeof window === "undefined" ? globalThis : window);

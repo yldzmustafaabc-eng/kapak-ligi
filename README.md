@@ -5,7 +5,8 @@
 - Kutudaki QR'ı okut, 5 oyunculuk desteni aç. Kamera yoksa oyun sanal kutuyla devam eder. Yazdırılabilir kutu etiketi: `index.html?etiket`.
 - Üç koridora oyuncu koy; aldığın koridorlar atağın türünü belirler: ara pası, orta ve kafa, dar açı, uzaktan şut, serbest vuruş, karşı karşıya, çalım, korner.
 - Koridoru gücü yüksek kart alır; üstün rol, kurucu desteği, maç olayı ve kaptan güç ekler. Dört taktiğin her biri maçta bir kez kullanılır.
-- Savunmada rakibin pasını kes, topu havadayken görüp kalecini uçur.
+- Rakip şut, pas, çalım ya da ortayla gelir: pasını kes, çalımında topu kap, ortasını uzaklaştır; olmazsa kalecini uçur.
+- Kart dizmek, karar vermek ve nişan almak süreli. Maç iki yarı, 90 dakika; eşitlikte penaltılar.
 - Maçlardan kazandığın kapaklarla oyuncularını geliştir, 10 basamaklı ligi tırman.
 
 Kurulum yok: `index.html` bir web sunucusundan açılınca çalışır. Örnek: `python3 -m http.server`.
