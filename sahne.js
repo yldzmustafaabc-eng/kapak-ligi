@@ -7,12 +7,6 @@
   const portre = {}, kamH = { p: new T.Vector3(0, 1.4, 6), b: new T.Vector3(0, 1.1, 0) }, bak = new T.Vector3(0, 1.1, 0);
   const yum = (a, b, t) => a + (b - a) * t, sik = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), eas = t => t * t * (3 - 2 * t);
 
-  async function indir(url, ilerle) {
-    const c = await fetch(url); if (!c.ok) throw Error("Model yüklenemedi: " + c.status);
-    const top = 7798323, o = c.body.getReader(), p = []; let n = 0;
-    for (;;) { const { done, value } = await o.read(); if (done) break; p.push(value); n += value.length; ilerle(Math.min(1, n / top)); }
-    const j = JSON.parse(await new Blob(p).text()); return { glb: Uint8Array.from(atob(j.glb), c => c.charCodeAt(0)).buffer, doku: j.doku };
-  }
   async function kur(el, ilerle) {
     tuval = el;
     R = new T.WebGLRenderer({ canvas: el, antialias: true, alpha: true });
@@ -30,16 +24,10 @@
       const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(s, .03).texture; pm.dispose(); }
     // stadyum projektorleri: iki yandan kenar isigi
     for (const [x, renk, guc] of [[5, 0xffe2b0, .95], [-5, 0xbfe6ff, .7]]) { const p = new T.DirectionalLight(renk, guc); p.position.set(x, 4, -4.5); sc.add(p); }
-    const veri = await indir("karakterler.json?v=6", ilerle);
-    const gl = await new Promise((a, b) => new T.GLTFLoader().parse(veri.glb, "", a, b));
-    // yuz ve forma boyalari
-    const resim = {}; await Promise.all(Object.entries(veri.doku).map(([ad, u]) => new Promise((a, b) => { const i = new Image(); i.onload = () => { const t = new T.Texture(i); t.encoding = T.sRGBEncoding; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; resim[ad] = t; a(); }; i.onerror = () => b(Error("Doku yüklenemedi: " + ad)); i.src = u; })));
-    gl.scene.traverse(o => { const m = o.isMesh && o.material; if (m && resim[m.name] && !m.map) { m.map = resim[m.name]; m.color.set(0xffffff); m.needsUpdate = true; }
-      if (m && !m.isik) { m.isik = true; const yuz = m.name.startsWith("yuz_"); m.envMapIntensity = yuz ? .46 : .5; if (yuz) m.roughness = .42;
-        m.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n float kenar = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .38) * kenar * .55;"); }; } });
-    gl.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
-    [...gl.scene.children].forEach(o => { modeller[o.name] = o; });
-    top = modeller.top; top.position.set(0, 0, 0);
+    // karakterler ve top burada kodla uretilir; arada sayfaya nefes payi birakilir
+    try { await Promise.race([document.fonts.load("800 90px Sora", "KAPAK LİGİ"), new Promise(r => setTimeout(r, 4000))]); } catch {}
+    const adlar = Object.keys(Karakterler.K); for (let i = 0; i < adlar.length; i++) { modeller[adlar[i]] = Karakterler.yap(adlar[i]); ilerle((i + 1) / adlar.length); await new Promise(r => setTimeout(r)); }
+    top = Karakterler.top();
     portreler(); esya();
     new ResizeObserver(boyut).observe(el.parentElement); boyut();
     let once = performance.now();
@@ -119,7 +107,7 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
     Kurallar.KARAKTERLER.forEach(k => {
       const p = kisi(k.id); p.klip = "sevinc"; p.sv = 4; p.t = 3.6; poz(p, 0); p.o.rotation.y = .3; sc.add(p.o); p.o.updateMatrixWorld(true);
       const b = new T.Vector3(); p.n.head.getWorldPosition(b);
-      c.position.set(b.x, b.y + .02, 3.9); c.lookAt(b.x, b.y - .04, 0); R.setClearColor(0, 0); R.render(sc, c);
+      c.position.set(b.x, b.y + .06, 4.35); c.lookAt(b.x, b.y + .02, 0); R.setClearColor(0, 0); R.render(sc, c);
       portre[k.id] = tuval.toDataURL("image/png"); sc.remove(p.o);
     });
     R.shadowMap.enabled = true; R.setPixelRatio(oran);
