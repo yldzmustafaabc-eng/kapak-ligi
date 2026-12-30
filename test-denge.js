@@ -13,14 +13,18 @@ function kurtar(v, kl, gel, rg, poz, zor, b) {
 }
 function mac(rakip, b, gel, lig = 1) {
   const p = R.paket(), q = R.paket(), A = { k: p[1], o: [p[0], p[2], p[3], p[4]] }, B = { k: q[1], o: [q[0], q[2], q[3], q[4]] }, rg = R.rakipGel(rakip), z = rakip.zor, G = Object.fromEntries(Object.keys(K).map(i => [i, gel]));
-  let g = [0, 0], e = [0, 0], c = 0, say = {}, t = 0;
+  let g = [0, 0], e = [0, 0], c = 0, say = {}, t = 0, son = null; const tk = { kaptan: 1, gozcu: 1, ofsayt: 1, gazoz: 1 };
   for (; t < AYAR.tur && Math.max(...g) < AYAR.golSiniri; t++) {
-    e = e.map(x => Math.min(AYAR.enerjiAzami, x + AYAR.enerjiTur)); const x = R.botHamle(A.o, B.o, lig ? e[0] : null, lig ? e[1] : null, b * .8, G, rg), y = R.botHamle(B.o, A.o, lig ? e[1] : null, lig ? e[0] : null, z, rg, G);
-    [x, y].forEach((d, i) => d.forEach(k => k && (e[i] -= K[k].bedel))); const s = R.carpis(x, y, G, rg); if (!s.taraf) { say.bos = (say.bos || 0) + 1; continue; }
-    const pz = R.pozisyon(s, s.taraf > 0 ? x : y, s.taraf > 0 ? G : rg); say[(s.taraf > 0 ? "+" : "-") + pz.tip] = (say[(s.taraf > 0 ? "+" : "-") + pz.tip] || 0) + 1;
+    e = e.map(x => Math.min(AYAR.enerjiAzami, x + AYAR.enerjiTur)); const olay = t ? R.olaySec(r, son) : null; son = olay?.id; if (olay?.enerji) e = e.map(q => Math.min(AYAR.enerjiAzami, q + olay.enerji));
+    let kul = null; if (r() < .6) { const l = Object.keys(tk).filter(q => tk[q]); kul = l[Math.floor(r() * l.length)] || null; if (kul) tk[kul] = 0; } if (kul === "gazoz") e[0] = Math.min(AYAR.enerjiAzami, e[0] + 3);
+    const y = R.botHamle(B.o, A.o, lig ? e[1] : null, lig ? e[0] : null, z, rg, G, r, olay), dolu = [0, 1, 2].filter(i => y[i]), gor = kul === "gozcu" ? dolu : dolu.length ? [dolu[Math.floor(r() * dolu.length)]] : [];
+    const x = R.botHamle(A.o, B.o, lig ? e[0] : null, lig ? e[1] : null, b * .8, G, rg, r, olay, Object.fromEntries(gor.map(i => [i, y[i]])));
+    const ek = { olay, kaptan: kul === "kaptan" ? [0, 1, 2].filter(i => x[i])[0] : null, rKaptan: r() < z * R.AYAR.rakipKaptan ? dolu[Math.floor(r() * dolu.length)] : null };
+    [x, y].forEach((d, i) => d.forEach(k => k && (e[i] -= K[k].bedel))); const s = R.carpis(x, y, G, rg, ek); if (!s.taraf) { say.bos = (say.bos || 0) + 1; continue; }
+    if (s.taraf < 0 && kul === "ofsayt") { say.ofsayt = (say.ofsayt || 0) + 1; continue; } const pz = R.pozisyon(s, s.taraf > 0 ? x : y, s.taraf > 0 ? G : rg); say[(s.taraf > 0 ? "+" : "-") + pz.tip] = (say[(s.taraf > 0 ? "+" : "-") + pz.tip] || 0) + 1;
     if (s.taraf > 0) { const sup = c > 2; if (sup) c = 0; if (s.koridor.some(k => k.ustun > 0 && k.kazanan > 0)) c++;
       if (pz.tip === "frikik" || pz.tip === "karsi") g[0] += sut(s.vuran, G, pz.tip, B.k, rg, b, sup);
-      else if (pz.tip === "merkez") { if (r() < .5 + .4 * b - z * .2) { const v = sut(s.vuran, G, "karsi", B.k, rg, b, sup); g[0] += v; c += v; } }
+      else if (pz.tip === "merkez") { { const calim = r() < .35, sans = calim ? (.55 + .4 * b - z * .12) ** 2 : .5 + .4 * b - z * .2; if (r() < sans) { const v = sut(s.vuran, G, "karsi", B.k, rg, b, sup); g[0] += v; if (!calim) c += v; if (!v && r() < .25) g[0] += r() < .55 + .4 * b ? sut(s.vuran, G, "kafa", B.k, rg, b, false, 1.9 - b * .6) : 0; } else if (calim && r() < .35) g[0] += sut(s.vuran, G, "penalti", B.k, rg, b, false); } }
       else if (r() < .55 + .4 * b) { const v = sut(s.vuran, G, "kafa", B.k, rg, b, false, 1.9 - b * .6); g[0] += v; c += v; } }
     else { let poz = { merkez: "uzak", kanat: "dar" }[pz.tip] || pz.tip; if (poz === "uzak" || poz === "dar") if (r() < .4 + z * .25) { if (r() < .35 + .45 * b - z * .2) { c++; continue; } poz = "karsi"; }
       const v = kurtar(s.vuran, A.k, G, rg, poz, z, b); g[1] += v; c += !v; }

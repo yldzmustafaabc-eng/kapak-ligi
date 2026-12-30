@@ -39,42 +39,61 @@
   }
 
   // Kavis merkezi z = 10; aci 0 kalenin tam arkasi
-  const MZ = 10, SIRA = 10, R0 = 15.2, DR = .82, Y0 = 1.25, DY = .46, ACI = .92;
+  const MZ = 10, SIRA = 10, R0 = 15.2, DR = .82, Y0 = 1.25, DY = .46, ACI = .92, SINIR = .13; // SINIR: solu senin tribunun (pembe), sagi rakip (mavi)
   const yay = (p, m, a = ACI, seg = 48) => { const o = new T.Mesh(new T.LatheGeometry(p.map(q => new T.Vector2(...q)), seg, Math.PI - a, 2 * a), m); o.position.z = MZ; return o; };
   function tribun(k) {
-    const beton = new T.MeshStandardMaterial({ color: rk(0x7d8da3), roughness: .9, flatShading: true, side: T.DoubleSide, envMapIntensity: .35 }), koltuk = new T.MeshStandardMaterial({ color: rk(0x9c1540), roughness: .7, flatShading: true, side: T.DoubleSide, envMapIntensity: .3 }), beyaz = new T.MeshStandardMaterial({ color: rk(0xf3f6fa), roughness: .6, side: T.DoubleSide, envMapIntensity: .5 });
+    const beton = new T.MeshStandardMaterial({ color: rk(0x7d8da3), roughness: .9, flatShading: true, side: T.DoubleSide, envMapIntensity: .35 }), koltuk = [0xa30f43, 0x0f3f96].map(q => new T.MeshStandardMaterial({ color: rk(q), roughness: .7, flatShading: true, side: T.DoubleSide, envMapIntensity: .3 })), beyaz = new T.MeshStandardMaterial({ color: rk(0xf3f6fa), roughness: .6, side: T.DoubleSide, envMapIntensity: .5 });
     const p = [[R0 - .55, 0], [R0 - .55, Y0 + .32], [R0 - .47, Y0 + .32], [R0 - .47, Y0]]; for (let i = 0; i < SIRA; i++) p.push([R0 + i * DR + DR * .6, Y0 + i * DY], [R0 + i * DR + DR * .6, Y0 + (i + 1) * DY]);
-    k.add(yay(p, beton)); for (let i = 0; i < SIRA; i++) { const r = R0 + i * DR + DR * .5, y = Y0 + i * DY; k.add(yay([[r - .3, y + .2], [r, y + .2], [r + .06, y + .52]], koltuk)); }
+    k.add(yay(p, beton)); for (let i = 0; i < SIRA; i++) { const r = R0 + i * DR + DR * .5, y = Y0 + i * DY; [[Math.PI - SINIR, ACI + SINIR], [Math.PI - ACI, ACI - SINIR]].forEach(([bas, boy], t) => { const o = new T.Mesh(new T.LatheGeometry([[r - .3, y + .2], [r, y + .2], [r + .06, y + .52]].map(q => new T.Vector2(...q)), 30, bas, boy), koltuk[t]); o.position.z = MZ; k.add(o); }); }
     const rs = R0 + SIRA * DR + .5, ys = Y0 + SIRA * DY; k.add(yay([[rs, 0], [rs, ys + 2.5]], beton));
     k.add(yay([[rs + .4, ys + 2.7], [R0 + 2.6, ys + 1.95], [R0 + 2.6, ys + 1.6], [rs, ys + 2.4]], beyaz));
-    k.add(yay([[R0 + 2.58, ys + 2.0], [R0 + 2.55, ys + 1.5]], new T.MeshBasicMaterial({ color: rk(0xc21a4d), side: T.DoubleSide })));
+    k.add(yay([[R0 + 2.58, ys + 2.0], [R0 + 2.55, ys + 1.5]], new T.MeshBasicMaterial({ color: rk(0x14284f), side: T.DoubleSide })));
     for (const a of [-.78, -.47, -.16, .16, .47, .78]) { const d = new T.Mesh(new T.CylinderGeometry(.09, .09, 2.6, 8), beyaz), r = R0 + SIRA * DR - .6; d.position.set(Math.sin(a) * r, ys + 1.0, MZ - Math.cos(a) * r); k.add(d); }
     // arka duvarda taraftar pankartlari
-    const f = getComputedStyle(document.body).fontFamily; [["Haydi!", "#d81e5b", "#fff"], ["Kapak Ligi", "#fff", "#d81e5b"], ["Gol gol gol", "#ffcf33", "#1d1a19"], ["Topla, oyna", "#fff", "#1d1a19"]].forEach(([yazi, a, b], i) => {
-      const ac = [-.34, 0, .34, .66][i] - .08, r = rs - .12, m = new T.Mesh(new T.PlaneGeometry(4.6, 1.15), new T.MeshLambertMaterial({ map: doku(tuval(768, 192, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; x.font = `800 100px ${f}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(yazi, w / 2, h * .53, w - 40); })) }));
-      m.position.set(Math.sin(ac) * r, ys + 1.3, MZ - Math.cos(ac) * r); m.rotation.y = -ac; k.add(m); });
+    const f = getComputedStyle(document.body).fontFamily; [["Haydi!", "#ff2f72", "#fff"], ["Gol gol gol", "#1668e0", "#fff"], ["Topla, oyna", "#fff", "#1660cf"]].forEach(([yazi, a, b], i) => {
+      const ac = [-.42, .42, .74][i], r = rs - .12, m = new T.Mesh(new T.PlaneGeometry(4.6, 1.15), new T.MeshLambertMaterial({ map: doku(tuval(768, 192, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); x.fillStyle = b; x.font = `800 100px ${f}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(yazi, w / 2, h * .53, w - 40); })) }));
+      m.position.set(Math.sin(ac) * r, ys + 1.6, MZ - Math.cos(ac) * r); m.rotation.y = -ac; k.add(m); });
     return ys;
   }
+  // Taraftarlar: oyuncular gibi iri kafali; yuz, atki, bere ve bayrak ayri ornekli aglar
   function seyirci(k) {
-    const yer = [], bol = [-.31, .31]; // merdiven bosluklari
-    for (let i = 0; i < SIRA; i++) { const r = R0 + i * DR + .22, n = Math.floor(2 * (ACI - .08) * r / .66); for (let j = 0; j < n; j++) { const a = -ACI + .08 + 2 * (ACI - .08) * (j + .5) / n + (rast() - .5) * .012; if (bol.some(b => Math.abs(a - b) < .032) || rast() < .07) continue; yer.push([a, r, Y0 + i * DY]); } }
-    const kipir = m => { m.onBeforeCompile = s => { s.uniforms.zaman = zaman; s.uniforms.cosku = cosku; s.vertexShader = "uniform float zaman, cosku;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float fz = instanceMatrix[3].x * 7.3 + instanceMatrix[3].y * 13.1; transformed.y += abs(sin(zaman * (2.2 + 4. * cosku) + fz)) * (.035 + .34 * cosku); transformed.x += sin(zaman * 1.7 + fz) * .025;"); }; return m; };
-    const n = yer.length, mt = () => kipir(new T.MeshLambertMaterial({ color: rk(0xffffff) })), kure = (r, a, b, ...y) => { const q = new T.SphereGeometry(r, a, b, ...y); return q; };
-    const gov = kure(.27, 8, 6); gov.scale(1, 1.35, .75); gov.translate(0, .55, 0);
-    const kol = new T.CylinderGeometry(.055, .075, .5, 5); kol.rotateZ(-.45); kol.translate(.3, 1.02, .02); const kol2 = new T.CylinderGeometry(.055, .075, .5, 5); kol2.rotateZ(.45); kol2.translate(-.3, 1.02, .02);
-    const kafa = kure(.215, 9, 7); kafa.translate(0, 1.08, 0); const sac = kure(.235, 9, 5, 0, Math.PI * 2, 0, Math.PI * .5); sac.rotateX(-.42); sac.translate(0, 1.11, -.01);
-    const B = new T.InstancedMesh(gov, mt(), n), K = new T.InstancedMesh(kafa, mt(), n), S = new T.InstancedMesh(sac, mt(), n), A1 = new T.InstancedMesh(kol, mt(), n), A2 = new T.InstancedMesh(kol2, mt(), n);
-    const o = new T.Object3D(), ten = ["#f3c9a5", "#e2ab80", "#c68a5e", "#8d5a3b", "#f0bd95"], tel = ["#2a1a14", "#4a2c1c", "#15110f", "#a8692f", "#d9b25a", "#c21a4d", "#f4f4f4"], ust = ["#d81e5b", "#d81e5b", "#d81e5b", "#ffffff", "#ffffff", "#ffcf33", "#2f7de0", "#26b36a", "#ff8a2a"]; let ka = 0;
-    yer.forEach(([a, r, y], i) => {
-      const s = .92 + rast() * .2, g_ = .60 - .028 * (y - Y0) / DY; o.position.set(Math.sin(a) * r, y, MZ - Math.cos(a) * r); o.rotation.set(0, -a + (rast() - .5) * .5, 0); o.scale.setScalar(s); o.updateMatrix();
-      const t = rk(sec(ust)), d = rk(sec(ten)), h = rk(sec(tel)); [t, d, h].forEach(q => q.multiplyScalar(g_)); B.setMatrixAt(i, o.matrix); B.setColorAt(i, t); K.setMatrixAt(i, o.matrix); K.setColorAt(i, d); S.setMatrixAt(i, o.matrix); S.setColorAt(i, h);
-      if (rast() < .34) { A1.setMatrixAt(ka, o.matrix); A1.setColorAt(ka, d); A2.setMatrixAt(ka, o.matrix); A2.setColorAt(ka, d); ka++; }
+    const yer = [], bol = [-.31, SINIR, .52]; // merdiven bosluklari
+    for (let i = 0; i < SIRA; i++) { const r = R0 + i * DR + .22, n = Math.floor(2 * (ACI - .07) * r / .74); for (let j = 0; j < n; j++) { const a = -ACI + .07 + 2 * (ACI - .07) * (j + (i % 2 ? .75 : .25)) / n; if (bol.some(b => Math.abs(a - b) < .034) || rast() < .04) continue; yer.push([a, r, Y0 + i * DY]); } }
+    const kipir = (m, dalga) => { m.onBeforeCompile = s => { s.uniforms.zaman = zaman; s.uniforms.cosku = cosku; s.vertexShader = "uniform float zaman, cosku;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
+ float fz = instanceMatrix[3].x * 7.3 + instanceMatrix[3].y * 13.1; ${dalga ? "float kn = position.x - .42; transformed.z += sin(zaman * 5. + kn * 7. + fz) * .13 * kn;" : ""} transformed.y += abs(sin(zaman * (2.2 + 4. * cosku) + fz)) * (.03 + .30 * cosku); transformed.x += sin(zaman * 1.7 + fz) * .03 * position.y;`); }; m.customProgramCacheKey = () => "seyirci" + (dalga ? 1 : 0); return m; };
+    const agL = [], n = yer.length, ag = (geo, o = {}, dalga) => { const m = new T.InstancedMesh(geo, kipir(new T.MeshLambertMaterial(o), dalga), n); m.ad = 0; m.frustumCulled = false; agL.push(m); k.add(m); return m; };
+    const kure = (r, a, b, ...y) => new T.SphereGeometry(r, a, b, ...y), it = (q, x, y, z) => { q.translate(x, y, z); return q; }, lat = (p, a = 10) => new T.LatheGeometry(p.map(q => new T.Vector2(...q)), a);
+    // forma: omuzdan bele, ortasinda beyaz kusak
+    const formaD = doku(tuval(16, 64, x => { x.fillStyle = "#fff"; x.fillRect(0, 0, 16, 64); }), 1), gov = lat([[.20, .18], [.25, .34], [.28, .52], [.25, .66], [.12, .74], [.001, .75]], 12); gov.scale(1.08, 1, .8);
+    const kusak = lat([[.262, .40], [.286, .46], [.288, .53], [.283, .56]], 12); kusak.scale(1.09, 1, .82);
+    const atki = new T.TorusGeometry(.165, .062, 6, 14); atki.rotateX(Math.PI / 2); atki.scale(1.1, 1, 1); it(atki, 0, .755, .01);
+    const kolG = yon => { const q = lat([[.001, -.05], [.075, 0], [.070, .24], [.056, .40], [.078, .46], [.080, .53], [.001, .60]], 7); q.rotateZ(-.42 * yon); return it(q, .25 * yon, .60, .02); };
+    const kafa = kure(.30, 16, 12); kafa.scale(1, .97, .95); it(kafa, 0, 1.06, 0); const kulak = [1, -1].map(y => it(kure(.075, 7, 5), .295 * y, 1.03, 0));
+    const sacK = kure(.325, 14, 7, 0, 7, 0, 1.5); sacK.rotateX(-.44); it(sacK, 0, 1.085, -.02); const sacA = kure(.40, 12, 9); sacA.scale(1.04, .95, .9); it(sacA, 0, 1.19, -.12); const topuz = kure(.13, 8, 6); it(topuz, 0, 1.44, -.12);
+    const bere = lat([[.325, -.03], [.345, .02], [.335, .09], [.30, .19], [.20, .29], [.001, .33]], 14); bere.rotateX(-.20); it(bere, 0, 1.15, -.01); const bant = lat([[.338, -.05], [.362, -.04], [.362, .05], [.338, .06]], 14); bant.rotateX(-.20); it(bant, 0, 1.15, -.01); const ponpon = it(kure(.085, 7, 5), 0, 1.50, -.08);
+    // yuz: kafanin onune oturan seffaf yama; uc ayri ifade
+    const yuzG = kure(.304, 14, 10, Math.PI / 2 - .85, 1.7, .95, 1.25); yuzG.scale(1, .97, .95); it(yuzG, 0, 1.06, 0);
+    const yuzD = tip => doku(tuval(128, 96, x => {
+      x.lineCap = "round"; const goz = (X, kapali) => { if (kapali) { x.strokeStyle = "#22160f"; x.lineWidth = 6; x.beginPath(); x.arc(X, 43, 10, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); return; } x.fillStyle = "#fff"; x.beginPath(); x.ellipse(X, 36, 12, 13, 0, 0, 7); x.fill(); x.fillStyle = "#22160f"; x.beginPath(); x.ellipse(X, 37, 7, 8.5, 0, 0, 7); x.fill(); x.fillStyle = "#fff"; x.beginPath(); x.arc(X + 2.5, 33, 2.6, 0, 7); x.fill(); };
+      goz(37, tip === 2); goz(91, tip === 2); x.strokeStyle = "#2c1a12"; x.lineWidth = 6; for (const y of [-1, 1]) { x.beginPath(); x.moveTo(64 + y * 15, tip === 1 ? 16 : 18); x.lineTo(64 + y * 39, tip === 1 ? 13 : 15); x.stroke(); }
+      x.fillStyle = "#7c1f26"; x.beginPath(); if (tip === 1) x.ellipse(64, 74, 13, 15, 0, 0, 7); else { x.moveTo(42, 64); x.quadraticCurveTo(64, 68, 86, 64); x.quadraticCurveTo(80, 90, 64, 90); x.quadraticCurveTo(48, 90, 42, 64); } x.fill(); x.fillStyle = "#fff"; x.beginPath(); if (tip === 1) x.ellipse(64, 64, 9, 4, 0, 0, 7); else { x.moveTo(45, 66); x.quadraticCurveTo(64, 70, 83, 66); x.lineTo(80, 73); x.quadraticCurveTo(64, 77, 48, 73); } x.fill();
+    }), 4);
+    const bez = new T.PlaneGeometry(.95, .58, 8, 2); it(bez, .42 + .475, 1.78, .03); const sopa = it(new T.CylinderGeometry(.02, .02, 1.1, 5), .42, 1.55, .03);
+    const beyaz = 0xffffff, L = { gov: ag(gov, { map: formaD }), kusak: ag(kusak), atki: ag(atki), k1: ag(kolG(1)), k2: ag(kolG(-1)), kafa: ag(kafa), u1: ag(kulak[0]), u2: ag(kulak[1]), sacK: ag(sacK), sacA: ag(sacA), topuz: ag(topuz), bere: ag(bere), bant: ag(bant), ponpon: ag(ponpon), bez: ag(bez, { side: T.DoubleSide }, true), sopa: ag(sopa) }, Y = [0, 1, 2].map(t => ag(yuzG, { map: yuzD(t), alphaTest: .45 }));
+    const o = new T.Object3D(), ten = ["#ffd9b8", "#f3c09a", "#dba077", "#a86c46", "#7d4c31"], tel = ["#2a1a14", "#4a2c1c", "#1b1512", "#a35a26", "#e0b04e"], PEMBE = ["#ff2f72", "#ff2f72", "#e01a5c", "#ff6a9b"], MAVI = ["#1668e0", "#1668e0", "#0c4fb8", "#4f9bff"];
+    yer.forEach(([a, r, y]) => {
+      const sira = (y - Y0) / DY, g_ = .86 - .030 * sira, mavi = a > SINIR, tk = rk(sec(mavi ? MAVI : PEMBE)), ana = rk(mavi ? MAVI[0] : PEMBE[0]), be = rk(beyaz), koyu = rk(mavi ? "#0c2f78" : "#a30f43"), d = rk(sec(ten)), h = rk(sec(tel));
+      o.position.set(Math.sin(a) * r, y, MZ - Math.cos(a) * r); o.rotation.set(0, -a + (rast() - .5) * .35, 0); o.scale.setScalar(.95 + rast() * .14); o.updateMatrix();
+      const koy = (m, c) => { m.setMatrixAt(m.ad, o.matrix); m.setColorAt(m.ad++, c.clone().multiplyScalar(g_)); }, ters = rast() < .22;
+      koy(L.gov, ters ? be : tk); koy(L.kusak, ters ? ana : be); koy(L.kafa, d); koy(L.u1, d); koy(L.u2, d); koy(Y[Math.floor(rast() * 3)], be); if (rast() < .4) koy(L.atki, ters ? ana : be);
+      const q = rast(); if (q < .28) { koy(L.bere, ana); koy(L.bant, koyu); if (rast() < .5) koy(L.ponpon, koyu); } else if (q < .42) koy(L.sacA, h); else { koy(L.sacK, h); if (q > .84) koy(L.topuz, h); }
+      const bayrak = sira > 1 && rast() < .07; if (bayrak || rast() < .42) { koy(L.k1, d); if (!bayrak) koy(L.k2, d); } if (bayrak) { koy(L.sopa, be); koy(L.bez, ana); }
     });
-    A1.count = A2.count = ka; for (const m of [B, K, S, A1, A2]) { m.frustumCulled = false; k.add(m); }
+    for (const m of agL) m.count = m.ad;
   }
   function panolar(k, an) {
     const f = getComputedStyle(document.body).fontFamily, W = 4096, H = 176, c = tuval(W, H, (x, w, h) => {
-      const n = 8, l = [["#d81e5b", "#fff"], ["#fff", "#1d1a19"], ["#1d1a19", "#ffcf33"], ["#ffcf33", "#1d1a19"]]; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 80px ${f}`;
+      const n = 8, l = [["#ff2f72", "#fff"], ["#fff", "#14284f"], ["#14284f", "#ffcf33"], ["#ffcf33", "#14284f"]]; x.textAlign = "center"; x.textBaseline = "middle"; x.font = `800 80px ${f}`;
       for (let i = 0; i < n; i++) { const [a, b] = l[i % 4]; x.fillStyle = a; x.fillRect(i * w / n, 0, w / n + 1, h); x.fillStyle = b; x.fillText(i % 2 ? "Okut, topla" : "Kapak Ligi", (i + .5) * w / n, h * .53, w / n - 40); }
       x.fillStyle = "rgba(255,255,255,.16)"; x.fillRect(0, 0, w, h * .1);
     });
@@ -88,6 +107,6 @@
       const kafa = new T.Group(); kafa.position.set(X, ys + 7.2, Z); kafa.lookAt(0, 0, 6); const pl = new T.Mesh(new T.BoxGeometry(3.2, 1.8, .2), metal); kafa.add(pl); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const l = new T.Mesh(new T.CircleGeometry(.3, 14), lamba); l.position.set(-1.14 + i * .76, -.42 + j * .84, .12); kafa.add(l); } k.add(kafa);
       const s = new T.Sprite(new T.SpriteMaterial({ map: isik, transparent: true, opacity: .8, depthWrite: false })); s.scale.set(7.5, 5, 1); s.position.set(X * .98, ys + 7.2, Z + .8); k.add(s); }
   }
-  async function kur(k, an) { try { await document.fonts.load("800 104px Sora", "Kapak Ligi"); } catch {} k.add(gokyuzu(), cim(an)); const ys = tribun(k); seyirci(k); panolar(k, an); projektor(k, ys); }
+  async function kur(k, an) { try { await document.fonts.load('800 104px "Baloo 2"', "Kapak Ligi"); } catch {} k.add(gokyuzu(), cim(an)); const ys = tribun(k); seyirci(k); panolar(k, an); projektor(k, ys); }
   g.Stadyum = { kur, kare(dt) { zaman.value += dt; cosku.value += -cosku.value * Math.min(1, dt * .55); }, cos(v = 1) { cosku.value = v; } };
 })(window);

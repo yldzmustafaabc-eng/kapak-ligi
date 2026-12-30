@@ -23,7 +23,7 @@
     { id: "kobra",    ad: "Kobra",     rol: "golcu",  aroma: "Nar",          renk: "#e0246a", guc: 5, sut: 8, pas: 6, bedel: 3, kose: [-1, 1],  soz: "Gözlüğümü çıkarmama değmez.", sevinc: 4 },
   ];
   const K = Object.fromEntries(KARAKTERLER.map(k => [k.id, k]));
-  const AYAR = { tur: 6, golSiniri: 3, enerjiTur: 6, enerjiAzami: 9, ustunluk: 3, kurucuDestek: 1, kaleYarim: 2.8, kaleBoy: 2.6 };
+  const AYAR = { tur: 6, golSiniri: 3, enerjiTur: 6, enerjiAzami: 9, ustunluk: 3, kurucuDestek: 1, rakipKaptan: .7, kaleYarim: 2.8, kaleBoy: 2.6 };
 
   /* ---- gelisim: kapakla her oyuncunun tek tek ozelligi artar; 4 gelistirmede rolunun ustaligi acilir ---- */
   const GELISIM = { guc: 2, sut: 3, pas: 3, refleks: 3 }, UCRET = [20, 35, 55];
@@ -41,16 +41,16 @@
 
   /* ---- lig: kazandikca bir ust rakip ---- zor: hamle akli, art: butun oyuncularina eklenen puan */
   const RAKIPLER = [
-    { ad: "Mahalle Karması",   zor: .10, art: {} },
-    { ad: "Sahil Takımı",      zor: .35, art: {} },
-    { ad: "Şimşekler",         zor: .50, art: { sut: 1 } },
-    { ad: "Gece Vardiyası",    zor: .70, art: { sut: 1, refleks: 1 } },
-    { ad: "Taş Ocağı",         zor: .60, art: { guc: 1 } },
-    { ad: "Kuzey Yıldızı",     zor: .78, art: { guc: 1, pas: 1, refleks: 1 } },
-    { ad: "Demir Bilekler",    zor: .85, art: { guc: 1, sut: 1, refleks: 1 } },
-    { ad: "Altın Kramponlar",  zor: .92, art: { guc: 1, sut: 2, refleks: 2 } },
-    { ad: "Yenilmezler",       zor: 1,   art: { guc: 2, sut: 2, refleks: 2 } },
-    { ad: "Efsaneler",         zor: 1,   art: { guc: 2, sut: 2, refleks: 3 } },
+    { ad: "Mahalle Karması",   zor: .10, art: {  } },
+    { ad: "Sahil Takımı",      zor: .35, art: { guc: 1 } },
+    { ad: "Şimşekler",         zor: .50, art: { guc: 1, sut: 1 } },
+    { ad: "Gece Vardiyası",    zor: .70, art: { guc: 1, sut: 1, refleks: 1 } },
+    { ad: "Taş Ocağı",         zor: .60, art: { guc: 2 } },
+    { ad: "Kuzey Yıldızı",     zor: .78, art: { guc: 2, pas: 1, refleks: 1 } },
+    { ad: "Demir Bilekler",    zor: .85, art: { guc: 2, sut: 1, refleks: 1 } },
+    { ad: "Altın Kramponlar",  zor: .92, art: { guc: 2, sut: 2, refleks: 2 } },
+    { ad: "Yenilmezler",       zor: 1,   art: { guc: 3, sut: 2, refleks: 2 } },
+    { ad: "Efsaneler",         zor: 1,   art: { guc: 3, sut: 2, refleks: 3 } },
   ];
   const rakip = n => RAKIPLER[Math.min(n, RAKIPLER.length - 1)];
   const rakipGel = r => Object.fromEntries(KARAKTERLER.map(k => [k.id, r.art]));
@@ -60,27 +60,47 @@
     { ad: "Rakibin pasını kes",    ok: m => m.st.kes > 0 },
     { ad: "Süper vuruşla gol at",  ok: m => m.st.super > 0 },
     { ad: "Bir golden fazla yeme", ok: m => m.g[1] < 2 },
+    { ad: "Çalımla adam geç",    ok: m => m.st.calim > 0 },
     { ad: "Üç gol at",             ok: m => m.g[0] > 2 },
   ];
   const ODUL = { galibiyet: 30, basamak: 5, maglubiyet: 12, gol: 5, asist: 5, gorev: 20, tekrar: 15 };
 
-  function carpis(biz, onlar, gb, go) {
-    const guc = (t, r, i, gel) => {
-      if (!t[i]) return 0;
-      let p = deger(t[i], "guc", gel);
-      if (r[i] && ROLLER[K[t[i]].rol].yener === K[r[i]].rol) p += AYAR.ustunluk;
-      for (const j of [i - 1, i + 1]) if (t[j] && K[t[j]].rol === "kurucu") p += AYAR.kurucuDestek;
-      if (K[t[i]].rol === "tank" && usta(t[i], gel)) p += .5;
-      return p;
+  /* ---- olaylar: her turda biri cikabilir, iki takimi da ayni etkiler ---- */
+  const OLAYLAR = [
+    { id: "altin",   ad: "Altın koridor",       is: "bu koridor iki sayılır" },
+    { id: "yagmur",  ad: "Yağmur",              is: "tanklar +2 güç", rol: "tank", ek: 2 },
+    { id: "kontra",  ad: "Kontra havası",       is: "hızlılar +2 güç", rol: "hizli", ek: 2 },
+    { id: "tezahur", ad: "Golcü tezahüratı",    is: "golcüler +2 güç", rol: "golcu", ek: 2 },
+    { id: "akil",    ad: "Akıl oyunu",          is: "kurucular +2 güç", rol: "kurucu", ek: 2 },
+    { id: "mola",    ad: "Su molası",           is: "iki takıma da +2 enerji", enerji: 2 },
+  ];
+  const olaySec = (rnd = Math.random, onceki) => { if (rnd() > .65) return null; const l = OLAYLAR.filter(o => o.id !== onceki), o = { ...l[Math.floor(rnd() * l.length)] }; if (o.id === "altin") o.koridor = Math.floor(rnd() * 3); return o; };
+  /* ---- taktikler: macta her biri bir kez, turda en fazla bir tane ---- */
+  const TAKTIK = {
+    kaptan: { ad: "Kaptan", is: "Seçtiğin koridorda oyuncun +2 güç alır.", ek: 2 },
+    gozcu:  { ad: "Gözcü",  is: "Rakibin bütün kartlarını açar." },
+    ofsayt: { ad: "Ofsayt", is: "Bu tur rakip atağa çıkarsa atağı iptal olur." },
+    gazoz:  { ad: "Gazoz",  is: "Hemen +3 enerji verir.", enerji: 3 },
+  };
+
+  // Her kartin gucu parca parca doner, ekran bunlari sirayla gosterir.  ek: { olay, kaptan: koridor, rKaptan: koridor }
+  function carpis(biz, onlar, gb, go, ek = {}) {
+    const guc = (t, r, i, gel, kaptan) => {
+      if (!t[i]) return { t: 0, p: [] }; const rol = K[t[i]].rol, p = [["", deger(t[i], "guc", gel)]];
+      if (r[i] && ROLLER[rol].yener === K[r[i]].rol) p.push(["üstün", AYAR.ustunluk]);
+      let d = 0; for (const j of [i - 1, i + 1]) if (t[j] && K[t[j]].rol === "kurucu") d += AYAR.kurucuDestek; if (d) p.push(["destek", d]);
+      if (ek.olay?.rol === rol) p.push(["olay", ek.olay.ek]); if (kaptan === i) p.push(["kaptan", TAKTIK.kaptan.ek]);
+      if (rol === "tank" && usta(t[i], gel)) p.push(["duvar", .5]);
+      return { t: p.reduce((a, x) => a + x[1], 0), p };
     };
     const koridor = [0, 1, 2].map(i => {
-      const a = guc(biz, onlar, i, gb), b = guc(onlar, biz, i, go);
-      return { a, b, kazanan: Math.sign(a - b), ustun: !biz[i] || !onlar[i] ? 0 : ROLLER[K[biz[i]].rol].yener === K[onlar[i]].rol ? 1 : ROLLER[K[onlar[i]].rol].yener === K[biz[i]].rol ? -1 : 0 };
+      const A = guc(biz, onlar, i, gb, ek.kaptan), B = guc(onlar, biz, i, go, ek.rKaptan);
+      return { a: A.t, b: B.t, pa: A.p, pb: B.p, kat: ek.olay?.id === "altin" && ek.olay.koridor === i ? 2 : 1, kazanan: Math.sign(A.t - B.t), ustun: !biz[i] || !onlar[i] ? 0 : ROLLER[K[biz[i]].rol].yener === K[onlar[i]].rol ? 1 : ROLLER[K[onlar[i]].rol].yener === K[biz[i]].rol ? -1 : 0 };
     });
-    const net = koridor.reduce((s, k) => s + k.kazanan, 0), taraf = Math.sign(net), t = taraf > 0 ? biz : onlar, g = taraf > 0 ? gb : go;
+    const say = y => koridor.reduce((s, k) => s + (k.kazanan === y ? k.kat : 0), 0), sayi = [say(1), say(-1)], net = sayi[0] - sayi[1], taraf = Math.sign(net), t = taraf > 0 ? biz : onlar, g = taraf > 0 ? gb : go;
     const alan = taraf ? [0, 1, 2].filter(i => koridor[i].kazanan === taraf) : [];
     const vuran = alan.map(i => t[i]).sort((x, y) => deger(y, "sut", g) - deger(x, "sut", g))[0] || null;
-    return { koridor, net, taraf, vuran, alan };
+    return { koridor, net, sayi, taraf, vuran, alan };
   }
 
   /* ---- pozisyonlar ---- hangi koridorlari aldigin, atagin nasil gelisecegini belirler
@@ -112,15 +132,15 @@
     const dolu = s.filter(x => x.every(Boolean));
     return enerji == null && dolu.length ? dolu : s;
   }
-  // Bot senin secimini gormez: olasi dizilislerine karsi en iyi hamleyi arar. zorluk 0..1
-  function botHamle(bot, oyuncu, eBot, eOyuncu, zorluk, gBot, gOyuncu, rnd = Math.random) {
-    const benim = dizilisler(bot, eBot), senin = dizilisler(oyuncu, eOyuncu);
+  // Bot senin secimini gormez: olasi dizilislerine karsi en iyi hamleyi arar. zorluk 0..1   bilinen: { koridor: kart } gorulen kartlar
+  function botHamle(bot, oyuncu, eBot, eOyuncu, zorluk, gBot, gOyuncu, rnd = Math.random, olay, bilinen) {
+    const benim = dizilisler(bot, eBot); let senin = dizilisler(oyuncu, eOyuncu); if (bilinen) { const l = senin.filter(o => Object.entries(bilinen).every(([i, id]) => o[i] === id)); if (l.length) senin = l; }
     if (!benim.length) return [null, null, null];
     const ornek = Array.from({ length: 14 }, () => senin[Math.floor(rnd() * senin.length)]).filter(Boolean);
     let en = benim[0], ep = -1e9;
     for (const d of benim) {
       let p = (1 - zorluk) * rnd() * 2.6;
-      for (const o of ornek) p += carpis(d, o, gBot, gOyuncu).net / ornek.length;
+      for (const o of ornek) p += carpis(d, o, gBot, gOyuncu, { olay }).net / ornek.length;
       if (eBot != null) p -= d.reduce((t, x) => t + (x ? K[x].bedel : 0), 0) * .05;
       if (p > ep) { ep = p; en = d; }
     }
@@ -147,6 +167,8 @@
     const u = Math.max(0, Math.min(1, kalan / ((.52 - refleks * .022) * (panter ? .72 : 1))));
     return { x: bas.x + (hedef.x - bas.x) * u, y: bas.y + (hedef.y - bas.y) * u };
   }
+  // calim: savunmaci atilmadan once kac saniyen var
+  const calimSuresi = (id, zor, gel) => .80 - zor * .30 + (K[id].rol === "hizli" ? .14 : 0) + (deger(id, "pas", gel) - 5) * .015;
   const topSuresi = (sut, zor) => 1.42 - Math.min(11, sut) * .045 - zor * .14; // rakip sutunun havada kaldigi saniye
   function botNisan(id, rnd = Math.random) {
     let k = K[id].kose;
@@ -159,5 +181,5 @@
     if (ilk) p[4] = "alev";
     return p;
   }
-  g.Kurallar = { ROLLER, KARAKTERLER, K, AYAR, GELISIM, USTALIK, RAKIPLER, GOREVLER, ODUL, POZ, artis, deger, toplam, usta, ucret, rakip, rakipGel, pozisyon, carpis, dizilisler, botHamle, sutSapma, pasSapma, isabet, uzanma, kurtarir, botDalis, dalisUlas, topSuresi, botNisan, paket };
+  g.Kurallar = { ROLLER, KARAKTERLER, K, AYAR, GELISIM, USTALIK, OLAYLAR, olaySec, TAKTIK, calimSuresi, RAKIPLER, GOREVLER, ODUL, POZ, artis, deger, toplam, usta, ucret, rakip, rakipGel, pozisyon, carpis, dizilisler, botHamle, sutSapma, pasSapma, isabet, uzanma, kurtarir, botDalis, dalisUlas, topSuresi, botNisan, paket };
 })(typeof window === "undefined" ? globalThis : window);

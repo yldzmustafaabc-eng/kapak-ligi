@@ -166,6 +166,7 @@
     const W = 2048, H = 1024, C = tuval(W, H), x = C.getContext("2d"), on = W / 2; x.fillStyle = c.a; x.fillRect(0, 0, W, H);
     const YB = c.yazi || c.b, dik = (m, w, k, y0 = 0, h = H) => { x.fillStyle = k; for (const o of [-W, 0, W]) x.fillRect(m - w / 2 + o, y0, w, h); };
     if (c.desen === "kusak") for (const [m, s] of [[on, 1], [0, -1], [W, -1]]) { x.fillStyle = c.a2; x.beginPath(); x.moveTo(m - s * 330, H); x.lineTo(m - s * 90, H); x.lineTo(m + s * 330, 60); x.lineTo(m + s * 120, 60); x.fill(); x.fillStyle = c.b; x.beginPath(); x.moveTo(m - s * 78, H); x.lineTo(m - s * 58, H); x.lineTo(m + s * 358, 60); x.lineTo(m + s * 340, 60); x.fill(); }
+    if (c.desen === "takim") { x.fillStyle = "#c9104c"; x.fillRect(0, 0, W, 210); x.fillStyle = c.b; x.fillRect(0, 210, W, 22); }
     if (c.desen === "omuz") { x.fillStyle = c.a2; x.fillRect(0, 0, W, 240); x.fillStyle = c.b; x.fillRect(0, 240, W, 18); }
     if (c.desen === "kademe") [[720, 34], [790, 54], [876, 150]].forEach(([y, h]) => { x.fillStyle = c.a2; x.fillRect(0, y, W, h); });
     if (c.desen === "bant") { x.fillStyle = c.b; x.fillRect(0, 760, W, 70); x.fillStyle = c.a2; x.fillRect(0, 842, W, 24); x.fillRect(0, 724, W, 24); }
@@ -333,8 +334,10 @@
   };
 
   /* ---------- birlestir ---------- */
-  function yap(id) {
-    const c = K[id]; c.isim = (g.Kurallar && Kurallar.K[id] ? Kurallar.K[id].ad : id).toLocaleUpperCase("tr"); const kok = new T.Group(); kok.name = id; const L = c.boy, w = c.w, ten = renk(c.ten), A = renk(c.a), A2 = renk(c.a2), B = renk(c.b), S = renk(c.s), SO = renk(c.so), KR = renk(c.k), EL = renk(c.eldiven || "#ffffff"), siyah = renk("#1b1412"), d = ortakDoku();
+  // mac formalari: b = senin takimin (pembe), o = rakip (mavi)
+  const TAKIM = { b: { a: "#ff2f72", a2: "#ffffff", b: "#ffffff", s: "#ffffff", so: "#ff2f72", yazi: "#ffffff", desen: "takim" }, o: { a: "#1668e0", a2: "#0c2f78", b: "#ffffff", s: "#0c2f78", so: "#1668e0", yazi: "#ffffff", desen: "cizgi" } }, yuzler = {};
+  function yap(id, takim) {
+    const c = { ...K[id], ...TAKIM[takim] }; c.isim = (g.Kurallar && Kurallar.K[id] ? Kurallar.K[id].ad : id).toLocaleUpperCase("tr"); const kok = new T.Group(); kok.name = id; const L = c.boy, w = c.w, ten = renk(c.ten), A = renk(c.a), A2 = renk(c.a2), B = renk(c.b), S = renk(c.s), SO = renk(c.so), KR = renk(c.k), EL = renk(c.eldiven || "#ffffff"), siyah = renk("#1b1412"), d = ortakDoku();
     const mTen = malzeme({ roughness: .56 }, 1.15, "1., .80, .52", .022), mKumas = malzeme({ roughness: .82, map: d.kumas }, .60), mSac = malzeme({ roughness: .86, map: d.tel, envMapIntensity: .20 }, .62, "1., .86, .64"), mPlastik = malzeme({ roughness: .30 }, .5);
     const dugum = (ad, ebeveyn, p = [0, 0, 0]) => { const o = new T.Group(); o.name = id + "_" + ad; o.position.set(...p); ebeveyn.add(o); return o; }, koy = (o, l, m) => { const q = new T.Mesh(l.length > 1 ? birles(l) : l[0], m); q.name = ""; o.add(q); return q; };
     const tenK = (t, kz = 0) => kar(ten, renk("#c8482a"), kz).multiplyScalar(t);
@@ -342,7 +345,7 @@
     // govde: tiknaz, gobekte dolgun; forma eteginin kenari ice kivrilir
     const go = dugum("torso", kalca), EN = [[-.085, .262], [.02, .278], [.14, .284], [.27, .280], [.36, .272], [.425, .246], [.470, .196], [.503, .143], [.522, .116]], NV = 40;
     const govN = (a, y) => { const r = ipy(y, EN) * (.45 + .55 * w) * (1 - (c.bel || 0) * gs(0, y, 0, .13, 1, .13)), s = sin(a), k = cos(a), dr = k > 0 ? .80 : .74, kv = .010 * sin(a * 3 + y * 26) * yk(.16, -.04, y) + .007 * sin(a * 5 - y * 40) * yk(.10, -.08, y); return [(r + kv * r / .27) * us(s, .84), y, (r + kv) * dr * us(k, .84) + (k > 0 ? .022 * gs(0, y, 0, .10, 1, .14) : 0)]; };
-    const mForma = malzeme({ roughness: .80, map: formaBoya(c) }, .60);
+    const mForma = malzeme({ roughness: .80, map: formaBoya(c) }, .60); mForma.userData.tek = 1;
     koy(go, [izgara(44, NV + 3, (u, v) => { const j = Math.round(v * (NV + 3)), a = (u - .5) * 2 * PI; if (j <= NV) return govN(a, .522 - .607 * Math.pow(j / NV, 1.5)); const p = govN(a, -.085), q = [.985, .93, .70][j - NV - 1]; return [p[0] * q, p[1] + [-.007, -.002, .03][j - NV - 1], p[2] * q]; }, { renk: (u, v) => v > (NV + 1.5) / (NV + 3) ? new T.Color(.25, .2, .2) : new T.Color(1, 1, 1), uv: (u, v, p) => [u, sik((p[1] + .085) / .607, .002, 1)] })], mForma);
     koy(go, [izgara(36, 10, (u, v) => { const a = u * 2 * PI, t = v * 2 * PI, R = .112 + .018 * cos(t); return [R * sin(a) * (.5 + .5 * w), .520 + .020 * sin(t) + .012 * -cos(a), R * .86 * cos(a)]; }, { renk: () => B, uv: (u, v) => [u * 4, v] }), kure([.225 * (.4 + .6 * w), .150, .150], [0, -.045, 0], S, 24, 12)], mKumas);
     koy(go, [boru([[0, .43, 0], [0, .58, .004], [0, .74, .01]], [.088, .080, .088], tenK(.80, .12), { nu: 18, nv: 5 })], mTen);
@@ -380,7 +383,7 @@
     }
     // kafa
     const bo = dugum("neck", kalca, [0, .612, 0]); bo.scale.setScalar(1.05); const ka = dugum("head", bo, [0, .490, 0]);
-    koy(ka, [kafa(c)], malzeme({ roughness: .52, map: yuzBoya(c) }, 1.15, "1., .80, .52", .022)); koy(ka, [kulak(1, ten, c), kulak(-1, ten, c)], mTen); const sac = SAC[c.sacT] && SAC[c.sacT](c); if (sac) koy(ka, [sac], mSac); if (c.sakalH) koy(ka, [uzunSakal(c)], mSac);
+    koy(ka, [kafa(c)], malzeme({ roughness: .52, map: yuzler[id] = yuzler[id] || yuzBoya(c) }, 1.15, "1., .80, .52", .022)); koy(ka, [kulak(1, ten, c), kulak(-1, ten, c)], mTen); const sac = SAC[c.sacT] && SAC[c.sacT](c); if (sac) koy(ka, [sac], mSac); if (c.sakalH) koy(ka, [uzunSakal(c)], mSac);
     const ek = aksesuar(c); if (ek.length) koy(ka, ek, mPlastik); if (c.bant) koy(ka, [bant(c)], mKumas);
     kok.traverse(o => { if (o.isMesh) o.castShadow = true; }); return kok;
   }

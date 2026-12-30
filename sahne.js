@@ -25,7 +25,7 @@
     // stadyum projektorleri: iki yandan kenar isigi
     for (const [x, renk, guc] of [[5, 0xffe2b0, .95], [-5, 0xbfe6ff, .7]]) { const p = new T.DirectionalLight(renk, guc); p.position.set(x, 4, -4.5); sc.add(p); }
     // karakterler ve top burada kodla uretilir; arada sayfaya nefes payi birakilir
-    try { await Promise.race([document.fonts.load("800 90px Sora", "KAPAK LİGİ"), new Promise(r => setTimeout(r, 4000))]); } catch {}
+    try { await Promise.race([document.fonts.load('800 90px "Baloo 2"', "KAPAK LİGİ"), new Promise(r => setTimeout(r, 4000))]); } catch {}
     const adlar = Object.keys(Karakterler.K); for (let i = 0; i < adlar.length; i++) { modeller[adlar[i]] = Karakterler.yap(adlar[i]); ilerle((i + 1) / adlar.length); await new Promise(r => setTimeout(r)); }
     top = Karakterler.top();
     portreler(); esya();
@@ -48,11 +48,12 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   }
 
   /* ---- karakter ---- */
-  function kisi(id) {
-    const o = modeller[id].clone(true), n = {}; o.position.set(0, 0, 0);
+  function kisi(id, t) {
+    const m = t ? id + "|" + t : id; if (!modeller[m]) modeller[m] = Karakterler.yap(id, t);
+    const o = modeller[m].clone(true), n = {}; o.position.set(0, 0, 0);
     o.traverse(x => { n[x.name.replace(id + "_", "").split("_")[0]] = x; });
     const k = { id, o: new T.Group(), ic: o, n, y0: n.hips.position.y, klip: "bekle", t: Math.random() * 3, hiz: 1, dalis: null };
-    k.o.add(o); return k;
+    k.o.add(o); if (t && R.shadowMap.enabled) k.o.add(halka(RENK[t])); return k;
   }
   const dn = (x, a = 0, b = 0, c = 0) => x && x.rotation.set(a, b, c);
   function poz(k, dt) {
@@ -101,14 +102,22 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   }
   const oynat = (k, klip, sonra) => { k.klip = klip; k.t = 0; k.sonra = sonra; };
 
-  function portreler() {
+  const RENK = { b: 0xff2f72, o: 0x2f8bff };
+  // Mac formali modeller ve kart resimleri. Yeni macta eskiler birakilir, bellek dolmaz.
+  async function takimHazirla(biz, onlar) {
+    const ist = [...biz.map(i => i + "|b"), ...onlar.map(i => i + "|o")];
+    for (const k of Object.keys(modeller)) if (k.includes("|") && !ist.includes(k)) { modeller[k].traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.userData.tek) o.material.map.dispose(); } }); delete modeller[k]; delete portre[k]; }
+    for (const k of ist) { if (portre[k]) continue; const [id, t] = k.split("|"); modeller[k] = Karakterler.yap(id, t); await new Promise(r => setTimeout(r)); }
+    const yeni = ist.filter(k => !portre[k]); if (yeni.length) { portreler(yeni); boyut(); }
+  }
+  function portreler(l) {
     const w = 260, h = 300; R.setPixelRatio(1); R.setSize(w, h, false); R.shadowMap.enabled = false;
     const c = new T.PerspectiveCamera(24, w / h, .1, 20);
-    Kurallar.KARAKTERLER.forEach(k => {
-      const p = kisi(k.id); p.klip = "sevinc"; p.sv = 4; p.t = 3.6; poz(p, 0); p.o.rotation.y = .3; sc.add(p.o); p.o.updateMatrixWorld(true);
+    (l || Kurallar.KARAKTERLER.map(k => k.id)).forEach(ad => {
+      const [id, t] = ad.split("|"), p = kisi(id, t); p.klip = "sevinc"; p.sv = 4; p.t = 3.6; poz(p, 0); p.o.rotation.y = .3; sc.add(p.o); p.o.updateMatrixWorld(true);
       const b = new T.Vector3(); p.n.head.getWorldPosition(b);
       c.position.set(b.x, b.y + .06, 4.35); c.lookAt(b.x, b.y + .02, 0); R.setClearColor(0, 0); R.render(sc, c);
-      portre[k.id] = tuval.toDataURL("image/png"); sc.remove(p.o);
+      portre[ad] = tuval.toDataURL("image/png"); sc.remove(p.o);
     });
     R.shadowMap.enabled = true; R.setPixelRatio(oran);
   }
@@ -152,7 +161,7 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
     kale.add(new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(ag, 3)), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8 })));
     Stadyum.kur(kale, R.capabilities.getMaxAnisotropy());
     // konfeti
-    const n = 220, ko = new Float32Array(n * 3), kr = new Float32Array(n * 3), rl = ["#d81e5b", "#ffffff", "#1d1a19", "#f3a9c0", "#ffffff"].map(c => new T.Color(c));
+    const n = 220, ko = new Float32Array(n * 3), kr = new Float32Array(n * 3), rl = ["#ff3d7f", "#ffd02e", "#2f9bff", "#5fd02a", "#ffffff"].map(c => new T.Color(c));
     for (let i = 0; i < n; i++) rl[i % 5].toArray(kr, i * 3);
     const kg = new T.BufferGeometry(); kg.setAttribute("position", new T.BufferAttribute(ko, 3)); kg.setAttribute("color", new T.BufferAttribute(kr, 3));
     konfeti = new T.Points(kg, new T.PointsMaterial({ size: .1, vertexColors: true })); konfeti.frustumCulled = false; konfeti.v = Array.from({ length: n }, () => new T.Vector3()); konfeti.t = 9;
@@ -168,22 +177,24 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
     gok.color.setHex(mac ? 0xe4f3ff : 0xf4f8ff); gok.groundColor.setHex(mac ? 0xa9c98a : 0xe8bfa0); gok.intensity = mac ? .50 : .46; gunes.intensity = mac ? .95 : .92; const c = gunes.shadow.camera, q = mac ? 9 : 5;
     gunes.target.position.set(0, 0, mac ? z : 0); gunes.position.set(mac ? -5 : -3.5, mac ? 11 : 7, (mac ? z : 0) + 6); Object.assign(c, { left: -q, right: q, top: mac ? 9 : 6, bottom: mac ? -9 : -3 }); c.updateProjectionMatrix();
   }
-  function temizle() { sahnedekiler.forEach(k => sc.remove(k.o)); sahnedekiler = []; ucus = orta = pasD = null; savunma = []; sc.remove(nisan, iz); nisan.scale.setScalar(1); nisan.quaternion.identity(); sc.remove(kutu, kale, top, konfeti, arKok); zemin.visible = true; isik(false); top.scale.setScalar(1); arKok.clear(); }
+  function temizle() { sahnedekiler.forEach(k => sc.remove(k.o)); sahnedekiler = []; ucus = orta = pasD = calimD = null; savunma = []; sc.remove(nisan, iz); nisan.scale.setScalar(1); nisan.quaternion.identity(); sc.remove(kutu, kale, top, konfeti, arKok); zemin.visible = true; kale.position.z = 0; isik(false); top.scale.setScalar(1); arKok.clear(); }
   const ekle = (k, kok = sc) => { sahnedekiler.push(k); kok.add(k.o); return k; };
   const sig = (y0, y1, en, kx = 0) => { kam([0, 1.5, 9], [0, 1.2, 0], 20, 20, true); otur = { y0, y1, en }; kaymaX = kx; bakis(); };
   const kam = (p, b, en, boy, ani, ky = 0) => { kayma = ky; otur = null; kaymaX = 0; kamH.p.set(...p); kamH.b.set(...b); enAci = en; boyAci = boy; if (ani) { cam.position.copy(kamH.p); bak.copy(kamH.b); } bakis(); };
+  // menuler de stadyumda: karakter ceza sahasinda durur, arkasinda kale ve tribun
+  const sahada = (c = .12) => { sc.add(kale); kale.position.z = -8.5; zemin.visible = false; isik(true, 0); Stadyum.cos(c); };
   const arKok = new T.Group();
 
   // studyo durusu: her rol kendi pozunda
   const durus = (a) => { const r = Kurallar.K[a.id].rol; a.klip = r === "kaleci" ? "hazir" : r === "hizli" ? "kos" : "sevinc"; a.sv = 4; a.don = r === "hizli" ? .75 : .12; a.o.rotation.y = a.don; return a; };
-  function ev(id) { temizle(); mod = "ev"; durus(ekle(kisi(id))); sig(-.1, 2.72, 1.9); }
-  function vitrin(id) { temizle(); mod = "vitrin"; durus(ekle(kisi(id))); sig(-.1, 2.72, 2.4, .15); }
+  function ev(id) { temizle(); mod = "ev"; sahada(.3); durus(ekle(kisi(id))); sig(-.1, 2.72, 2.35); }
+  function vitrin(id) { temizle(); mod = "vitrin"; sahada(); durus(ekle(kisi(id))); sig(-.1, 2.72, 2.4); }
   function kart(id, ilk = true) {
-    temizle(); mod = "kart"; const a = ekle(kisi(id)); if (ilk && !az) { oynat(a, "dogus"); a.o.scale.setScalar(.01); setTimeout(() => mod === "kart" && patlat(0, 1, .4), 260); } else oynat(a, "sevinc");
+    temizle(); mod = "kart"; sahada(.8); const a = ekle(kisi(id)); if (ilk && !az) { oynat(a, "dogus"); a.o.scale.setScalar(.01); setTimeout(() => mod === "kart" && patlat(0, 1, .4), 260); } else oynat(a, "sevinc");
     sig(-.1, 2.9, 2.1);
   }
   function kadroGoster(idler) {
-    temizle(); mod = "kadro"; idler.forEach((id, i) => { const a = ekle(kisi(id)), x = [0, -.86, .86, -1.62, 1.62][i]; a.o.position.set(x, 0, i ? (i < 3 ? -.5 : -1.1) : .5); a.o.rotation.y = -x * .12; a.klip = "sevinc"; a.sv = i ? [0, 3, 4, 3, 4][i] : undefined; });
+    temizle(); mod = "kadro"; sahada(1); idler.forEach((id, i) => { const a = ekle(kisi(id)), x = [0, -.86, .86, -1.62, 1.62][i]; a.o.position.set(x, 0, i ? (i < 3 ? -.5 : -1.1) : .5); a.o.rotation.y = -x * .12; a.klip = "sevinc"; a.sv = i ? [0, 3, 4, 3, 4][i] : undefined; });
     sig(-.3, 2.8, 4); patlat(0, 1.2, .5, 1.4);
   }
 
@@ -196,10 +207,10 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   function sutSahnesi(vuranId, kaleciId, o = {}) {
     const p = Kurallar.POZ[o.poz || "penalti"], kafa = o.poz === "kafa"; temizle(); mod = "sut"; sc.add(kale); zemin.visible = false; isik(true, p.z * .5); TOP0.set(p.x * (o.yan || 1), kafa ? 2 : .17, p.z); kalkis = p.duvar ? 2.6 : 0;
     yon.set(TOP0.x, 0, TOP0.z).normalize(); sag.set(yon.z, 0, -yon.x); const a = Math.atan2(yon.x, yon.z);
-    top.position.copy(TOP0); sc.add(top); vuran = ekle(kisi(vuranId)); vuran.o.position.set(TOP0.x, 0, TOP0.z).addScaledVector(sag, kafa ? 0 : -.82).addScaledVector(yon, kafa ? .25 : .05); if (!kafa) vuran.o.scale.setScalar(.88); vuran.o.rotation.y = Math.PI + a - (kafa ? 0 : .75); vuran.klip = "bekle";
-    kaleci = ekle(kisi(kaleciId)); kaleci.o.position.set(0, 0, o.poz === "karsi" ? .9 : .35); kaleci.klip = "hazir";
+    top.position.copy(TOP0); sc.add(top); const bz = o.biz ? "b" : "o", ot = o.biz ? "o" : "b"; vuran = ekle(kisi(vuranId, bz)); vuran.o.position.set(TOP0.x, 0, TOP0.z).addScaledVector(sag, kafa ? 0 : -.82).addScaledVector(yon, kafa ? .25 : .05); if (!kafa) vuran.o.scale.setScalar(.88); vuran.o.rotation.y = Math.PI + a - (kafa ? 0 : .75); vuran.klip = "bekle";
+    kaleci = ekle(kisi(kaleciId, ot)); kaleci.o.position.set(0, 0, o.poz === "karsi" ? .9 : .35); kaleci.klip = "hazir";
     savunma = (o.sav || []).slice(0, p.sav).map((id, i) => {
-      const k = ekle(kisi(id)); k.o.rotation.y = a; k.klip = p.duvar ? "duvar" : "hazir"; k.o.scale.setScalar(.9);
+      const k = ekle(kisi(id, ot)); k.o.rotation.y = a; k.klip = p.duvar ? "duvar" : "hazir"; k.o.scale.setScalar(.9);
       const d = { k, u: p.duvar ? .58 : [.52, .72][i], s0: p.duvar ? (i - 1) * .86 - .35 * (o.yan || 1) : 0, a: p.duvar ? 0 : 1.25, w: (o.hiz || 1) * [1.25, 1.7][i % 2], f: i * 2.2, boy: p.duvar ? 2.45 : 2.2 }; return d;
     });
     savun(); const m = Math.max(7, 13.8 - Math.hypot(TOP0.x, TOP0.z)), c = new T.Vector3(TOP0.x, 2.7, TOP0.z).addScaledVector(yon, m).addScaledVector(sag, .75);
@@ -261,9 +272,9 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   const halka = renk => { const m = new T.Mesh(new T.RingGeometry(.46, .6, 36), new T.MeshBasicMaterial({ color: renk, transparent: true, opacity: .95 })); m.rotation.x = -Math.PI / 2; m.position.y = .015; return m; };
   // o: { veren, alan: [id], sav: [id], hiz, bizim }
   function pasSahnesi(o) {
-    temizle(); mod = "pas"; sc.add(kale); zemin.visible = false; isik(true, 9); top.position.copy(PAS0); sc.add(top); TOP0.copy(PAS0); const biz = 0xd81e5b, ote = 0x1d1a19;
-    vuran = ekle(kisi(o.veren)); vuran.o.position.set(-.7, 0, 13); vuran.o.rotation.y = Math.PI - .6;
-    const kos = (id, i, l, c) => { const k = ekle(kisi(id)); k.o.add(halka(c)); k.klip = "kos"; return { k, id, ...l[i] }; };
+    temizle(); mod = "pas"; sc.add(kale); zemin.visible = false; isik(true, 9); top.position.copy(PAS0); sc.add(top); TOP0.copy(PAS0); const biz = "b", ote = "o";
+    vuran = ekle(kisi(o.veren, o.bizim ? biz : ote)); vuran.o.position.set(-.7, 0, 13); vuran.o.rotation.y = Math.PI - .6;
+    const kos = (id, i, l, c) => { const k = ekle(kisi(id, c)); k.klip = "kos"; return { k, id, ...l[i] }; };
     const h = o.hiz || 1; pasD = { o, topHiz: 0, alan: o.alan.map((id, i) => kos(id, i, o.alan.length > 2 ? [{ x: -2.1, z: 6.2, a: .25, w: 1.2, f: 0 }, { x: 0, z: 5, a: .25, w: 1.2, f: 2 }, { x: 2.1, z: 6.2, a: .25, w: 1.2, f: 4 }] : [{ x: -1.35, z: 5.6, a: 1.05, w: 1.15 * h, f: 0 }, { x: 1.35, z: 6.8, a: 1.05, w: 1.35 * h, f: 1.7 }], o.bizim ? biz : ote)),
       sav: o.sav.map((id, i) => kos(id, i, o.bizim ? [{ x: -.7, z: 9.3, a: 1.5, w: 1.25 * h, f: 2.4 }, { x: .8, z: 8.1, a: 1.6, w: 1.0 * h, f: .6 }, { x: 0, z: 7.4, a: 2.0, w: 1.5 * h, f: 4 }] : [{ x: 0, z: 8.6, a: .5, w: 1, f: 0 }], o.bizim ? ote : biz)) };
     pasYer(); kam([0, 6.6, 20.6], [0, .2, 7.6], 25, 27, true); cam.position.z += 2; cam.position.y += 1;
@@ -296,11 +307,34 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
     for (const d of pasD.alan) if (yakin(d, .72)) return bit("tamam", d.id, d);
     if (top.position.z < 3.6 || Math.abs(top.position.x) > 6 || t.t > 2) bit("kacti");
   }
+
+  /* Calim: oyuncu kaleye kosar, savunmacilar sirayla cikar. Savunmaci bir yana atilinca obur yana dokun. */
+  let calimD = null;
+  function calimSahnesi(o) { // { vuran, sav: [id, id], sure }
+    temizle(); mod = "calim"; sc.add(kale); zemin.visible = false; isik(true, 11);
+    vuran = ekle(kisi(o.vuran, "b")); vuran.klip = "kos"; vuran.o.rotation.y = Math.PI; vuran.o.position.set(0, 0, 18.5); sc.add(top);
+    calimD = { z: 18.5, x: 0, hx: 0, sure: o.sure, bit: 0, sav: o.sav.map((id, i) => { const k = ekle(kisi(id, "o")); k.klip = "hazir"; k.o.position.set(0, 0, [12.6, 7.4][i]); return { k, z: [12.6, 7.4][i], yan: 0 }; }) };
+    kam([0, 6.4, 25.5], [0, .2, 13.5], 27, 30, true); calimKare(0);
+    return new Promise(r => calimD.r = r);
+  }
+  const calimHiz = 3.9;
+  function calimYon(cx) { const d = calimD; if (!d || d.bit) return false; const b = tuval.getBoundingClientRect(); d.hx = cx < b.left + b.width / 2 ? -1 : 1; g.Ses.tik(); return true; }
+  function calimKare(dt) {
+    const d = calimD; if (!d) return; if (d.bit) return; d.z -= calimHiz * dt; d.x += (d.hx * 1.15 - d.x) * Math.min(1, dt * 9);
+    vuran.o.position.set(d.x, 0, d.z); vuran.o.rotation.y = Math.PI + (d.x - d.hx * 1.15) * .5; top.position.set(d.x + .12, .17, d.z - .62 - Math.abs(Math.sin(zaman * 9)) * .16); top.rotation.x -= dt * 12;
+    kamH.p.set(0, 6.4, d.z + 7); kamH.b.set(0, .2, d.z - 4.2);
+    const s = d.sav.find(q => !q.gec); if (!s) { d.bit = 1; d.r({ tip: "gecti" }); return; }
+    const m = (d.z - s.z) / calimHiz; // carpismaya kalan saniye
+    if (!s.yan && m < d.sure) { s.yan = d.hx || (Math.random() < .5 ? -1 : 1); if (d.hx && Math.random() < .25) s.yan *= -1; oynat(s.k, "kay"); s.k.o.rotation.y = s.yan * .5; g.Ses.carp(); }
+    if (s.yan) s.k.o.position.x += (s.yan * 1.05 - s.k.o.position.x) * Math.min(1, dt * 9);
+    if (m <= .06 && !s.bak) { s.bak = 1; if (Math.abs(d.x - s.k.o.position.x) < 1.6) { d.bit = 1; oynat(vuran, "uzgun"); sars = az ? 0 : .16; d.r({ tip: "kesildi", no: d.sav.indexOf(s) }); return; } g.Ses.parla(); Stadyum.cos(.7); }
+    if (m < -.18) { s.gec = 1; d.hx = 0; }
+  }
   function golSevinci(id) {
-    temizle(); mod = "gol"; sc.add(kale); zemin.visible = false; isik(true, 3); Stadyum.cos(1); const a = ekle(kisi(id)); a.o.position.set(0, 0, 3.4); oynat(a, "sevinc");
+    temizle(); mod = "gol"; sc.add(kale); zemin.visible = false; isik(true, 3); Stadyum.cos(1); const a = ekle(kisi(id, "b")); a.o.position.set(0, 0, 3.4); oynat(a, "sevinc");
     top.position.set(.95, .17, 4); sc.add(top); kam([.9, 1.35, 9.6], [0, 1.25, 3.4], 21, 24, true); cam.position.set(-3.4, 3, 12); patlat(0, .4, 3.2, 1.3);
   }
-  function macSonu(id, iyi) { temizle(); mod = "son"; const a = ekle(kisi(id)); oynat(a, iyi ? "sevinc" : "uzgun"); sig(-.1, 2.8, 2.1); if (iyi) patlat(0, 1, .4, 1.5); }
+  function macSonu(id, iyi) { temizle(); mod = "son"; sahada(iyi ? 1 : 0); const a = ekle(kisi(id, "b")); oynat(a, iyi ? "sevinc" : "uzgun"); sig(-.1, 2.8, 2.1); if (iyi) patlat(0, 1, .4, 1.5); }
 
   /* ---- AR ----  Etiketteki QR isaretci olarak izlenir; karakter kutunun saginda durur. */
   let akis = null, video = null, arD = null; const okuC = document.createElement("canvas"), okuX = okuC.getContext("2d", { willReadFrequently: true });
@@ -313,7 +347,7 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   function arSahne(gercek, bulundu) {
     temizle(); mod = "ar"; arD = { gercek, bulundu, goruldu: false, son: 0, oku: 0, x: 0, y: 0, o: .5, a: 0 }; zemin.visible = !gercek;
     if (gercek) { sc.add(arKok); arKok.visible = false; kam([0, 0, 10], [0, 0, 0], 20, 20, true); }
-    else { kutu.scale.setScalar(1); kutu.position.set(-.62, 0, 0); kutu.rotation.y = .1; sc.add(kutu); kam([0, 2.5, 8.2], [0, .95, 0], 23, 24, true); cam.position.set(-1.8, 3.6, 10); setTimeout(() => mod === "ar" && belir(), 1300); }
+    else { sahada(); kutu.scale.setScalar(1); kutu.position.set(-.62, 0, 0); kutu.rotation.y = .1; sc.add(kutu); kam([0, 2.5, 8.2], [0, .95, 0], 23, 24, true); cam.position.set(-1.8, 3.6, 10); setTimeout(() => mod === "ar" && belir(), 1300); }
   }
   function belir() {
     if (arD.goruldu) return; arD.goruldu = true; const a = kisi("alev");
@@ -361,7 +395,7 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
   function kare(dt) {
     zaman += dt; Stadyum.kare(dt); sahnedekiler.forEach(k => poz(k, dt));
     if (mod === "sut") { if (!ucus || (ucus.t < 0 && !savunma[0]?.k.zipla)) savun(); if (ucus) ucusKare(dt); else if (kaleci.klip === "hazir") kaleci.o.position.x = Math.sin(zaman * 1.4) * .35; if (orta) ortaKare(dt); }
-    if (mod === "pas") pasKare(dt);
+    if (mod === "pas") pasKare(dt); if (mod === "calim") calimKare(dt);
     if (mod === "kart" || mod === "son") sahnedekiler[0].o.rotation.y = Math.sin(zaman * .6) * .3;
     if ((mod === "ev" || mod === "vitrin") && !az) sahnedekiler[0].o.rotation.y = sahnedekiler[0].don + Math.sin(zaman * .5) * .16;
     if (mod === "ar" && arD.gercek) {
@@ -373,5 +407,5 @@ let otur = null, kaymaX = 0; // otur: { y0, y1, en } bu aralik ustteki baslikla 
     if (sars > .002) { cam.position.x += (Math.random() - .5) * sars; cam.position.y += (Math.random() - .5) * sars; sars *= .86; }
     if (mod) { R.render(sc, cam); olcum(dt); }
   }
-  g.Sahne = { sayac: 0, kutla: () => patlat(.4, 1.2, .5, 1.4), alan: () => ({ ust: 0, alt: 0 }), yerles: bakis, kur, ev, vitrin, kart, kadroGoster, sutSahnesi, kaledeNokta, nisanGoster, sutCek, dalisYap, ipucu(q) { if (ucus) ucus.ipucu = q; }, ortaAc, ortaVur, pasSahnesi, pasVer, pasNisan, rakipPas, pasKes, yerdeNokta, golSevinci, macSonu, arAc, arKapat, arSahne, arDokun, etiket, portre, bos() { temizle(); mod = ""; R.clear(); }, topEkran() { const b = tuval.getBoundingClientRect(), p = TOP0.clone().project(cam); return { x: b.left + (p.x + 1) / 2 * b.width, y: b.top + (1 - p.y) / 2 * b.height }; }, get mod() { return mod; }, get netlik() { return oran; }, get kam() { return [cam.position.toArray(), bak.toArray(), cam.fov, cam.aspect, sahnedekiler.length]; } };
+  g.Sahne = { sayac: 0, kutla: () => patlat(.4, 1.2, .5, 1.4), alan: () => ({ ust: 0, alt: 0 }), yerles: bakis, kur, ev, vitrin, kart, kadroGoster, sutSahnesi, kaledeNokta, nisanGoster, sutCek, dalisYap, ipucu(q) { if (ucus) ucus.ipucu = q; }, ortaAc, ortaVur, takimHazirla, calimSahnesi, calimYon, pasSahnesi, pasVer, pasNisan, rakipPas, pasKes, yerdeNokta, golSevinci, macSonu, arAc, arKapat, arSahne, arDokun, etiket, portre, bos() { temizle(); mod = ""; R.clear(); }, topEkran() { const b = tuval.getBoundingClientRect(), p = TOP0.clone().project(cam); return { x: b.left + (p.x + 1) / 2 * b.width, y: b.top + (1 - p.y) / 2 * b.height }; }, get mod() { return mod; }, get netlik() { return oran; }, get kam() { return [cam.position.toArray(), bak.toArray(), cam.fov, cam.aspect, sahnedekiler.length]; } };
 })(window);
