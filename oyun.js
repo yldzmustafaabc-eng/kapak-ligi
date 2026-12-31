@@ -22,11 +22,12 @@
     eyvah: () => { ton(330, .3, "triangle", .15, 0, 200); hisirti(.9, 400, .16); }, duduk: () => { ton(2300, .16, "square", .035); ton(2300, .32, "square", .035, .22); }, carp: () => { ton(110, .14, "square", .12, 0, 60); },
   };
 
-  const bizde = (id, a) => R.deger(id, a, D.gel), yildiz = id => R.usta(id, D.gel), sallan = Math.random;
+  const BOS = {}, GEL = () => M?.net && M.faz !== "son" ? BOS : D.gel, canli = () => !!M?.net && Ag.canli;
+  const bizde = (id, a) => R.deger(id, a, GEL()), yildiz = id => R.usta(id, GEL()), sallan = Math.random;
   const acik = r => { const n = parseInt(r.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 150; };
   const renk = id => `--r:${K[id].renk};--y:${acik(K[id].renk) ? "#1d1a19" : "#fff"}`;
   const TR = { b: "--r:#e01a5c;--y:#fff", o: "--r:#1660cf;--y:#fff" }, yuz = (id, t) => S.portre[t ? id + "|" + t : id] || S.portre[id]; // t: "b" senin takimin, "o" rakip
-  const kartH = (id, o = {}) => { const k = K[id], kl = k.rol === "kaleci", g = o.gel === undefined ? D.gel : o.gel; return `<span class="f"><img src="${yuz(id, o.t)}" alt=""><span class="g">${R.deger(id, kl ? "refleks" : "guc", g)}</span>${o.enerji && !kl ? `<span class="e">${k.bedel}</span>` : ""}${o.sv && R.toplam(id, g) ? `<span class="sv">+${R.toplam(id, g)}</span>` : ""}</span><span class="t"><b>${k.ad}</b>${ROLLER[k.rol].ad}</span>`; };
+  const kartH = (id, o = {}) => { const k = K[id], kl = k.rol === "kaleci", g = o.gel === undefined ? GEL() : o.gel; return `<span class="f"><img src="${yuz(id, o.t)}" alt=""><span class="g">${R.deger(id, kl ? "refleks" : "guc", g)}</span>${o.enerji && !kl ? `<span class="e">${k.bedel}</span>` : ""}${o.sv && R.toplam(id, g) ? `<span class="sv">+${R.toplam(id, g)}</span>` : ""}</span><span class="t"><b>${k.ad}</b>${ROLLER[k.rol].ad}</span>`; };
   const pul = (id, c = "") => `<button class="pul ${c}" data-id="${id}" style="${renk(id)}" aria-label="${K[id].ad}, ${ROLLER[K[id].rol].ad}"><span class="f"><img src="${S.portre[id]}" alt=""></span>${K[id].ad}</button>`;
   const pil = id => `<span class="pil" style="${renk(id)}">${ROLLER[K[id].rol].ad}</span>`;
   const cubuk = (id, gelis) => {
@@ -42,7 +43,7 @@
     D.kadro = [kl, ...sh].filter(Boolean); return !!kl && sh.length === 4;
   }
   function ev() {
-    S.arKapat(); $("video").hidden = true; const var5 = tamla(), id = var5 ? [...saha5()].sort((a, b) => bizde(b, "sut") - bizde(a, "sut"))[0] : "kobra", k = K[id];
+    Ag.kapat(); $("bArkadas").hidden = !Ag.var;    S.arKapat(); $("video").hidden = true; const var5 = tamla(), id = var5 ? [...saha5()].sort((a, b) => bizde(b, "sut") - bizde(a, "sut"))[0] : "kobra", k = K[id];
     $("bEvMac").hidden = $("bDevam").hidden = !var5; $("evOyun").className = var5 ? "iki" : ""; $("bOkut").className = var5 ? "koyu" : "ana buyukce"; $("evAd").textContent = k.ad; const rad = D.mac ? R.rakip(D.lig).ad : "Isınma takımı"; $("evFikstur").hidden = !var5; $("evFikstur").innerHTML = `<span>Sen<b class="arma">S</b></span><i></i><span>${rad}<b class="arma r">${rad[0]}</b></span>`;
     $("evGal").hidden = !var5; $("evGal").innerHTML = para(D.kapak); $("bEvMac").textContent = D.mac ? `${D.lig + 1}. basamak maçı` : "Maça çık"; $("evOzl").innerHTML = `<div><b>${bizde(id, "sut")}</b>Şut</div><div><b>${bizde(id, "guc")}</b>Güç</div>`;
     ekran("ev", k.ad); $("evOzl").style.bottom = S.alan().alt + 14 + "px"; S.ev(id);
@@ -109,10 +110,13 @@
     gozcu: '<path d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z" fill="currentColor"/><circle cx="12" cy="12" r="3.400" fill="#1667d6"/>',
     ofsayt: '<path d="M5 2v20" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><path d="M6.500 3.500h14v10h-14z" fill="currentColor"/><path d="M6.500 3.500h7v5h-7zM13.500 8.500h7v5h-7z" fill="#1667d6"/>',
     gazoz: '<path d="M7 4h10l1.500 3v12L17 21.500H7L5.500 19V7z" fill="currentColor"/><path d="M13 8l-4 6h3l-1 4 4-6h-3z" fill="#1667d6"/>' };
-  async function macKur() {
-    if (M?.faz === "vs") return; const kar = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), biz = D.kadro.filter(id => K[id].rol !== "kaleci"), kaleci = D.kadro.find(id => K[id].rol === "kaleci");
-    const rk = R.rakip(D.lig), sec = r => { const l = kar(KARAKTERLER.filter(k => k.rol === r).map(k => k.id)); return l.find(id => !D.kadro.includes(id)) || l[0]; };
+  const enGuclu = l => [...l].sort((a, b) => R.deger(b, "guc", GEL()) - R.deger(a, "guc", GEL()) || (a < b ? -1 : 1)); // iki telefonda ayni sira
+  async function macKur(ag) {
+    if (M?.faz === "vs") return; if (!ag?.tohum) { ag = null; Ag.kapat(); } const kar = a => a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), biz = D.kadro.filter(id => K[id].rol !== "kaleci"), kaleci = D.kadro.find(id => K[id].rol === "kaleci");
+    if (ag) { biz.splice(0, 9, ...ag.kadro.filter(id => K[id].rol !== "kaleci")); } const rk = R.rakip(D.lig), sec = r => { const l = kar(KARAKTERLER.filter(k => k.rol === r).map(k => k.id)); return l.find(id => !D.kadro.includes(id)) || l[0]; };
     M = { lig: D.mac > 0, tur: 1, g: [0, 0], e: [0, 0], biz, kaleci, onlar: ["tank", "hizli", "kurucu", "golcu"].map(sec), rk: sec("kaleci"), d: [null, null, null], bot: null, dk: 0, zor: D.mac ? rk.zor : .05, rakip: D.mac ? rk.ad : "Isınma takımı", rg: R.rakipGel(D.mac ? rk : { art: {} }), golcu: null, faz: "vs", taktik: D.mac > 0 ? { kaptan: 1, gozcu: 1, ofsayt: 1, gazoz: 1 } : null, cosku: 0, st: { calim: 0, asist: 0, kurtaris: 0, kes: 0, super: 0, gol: 0 }, gorev: D.mac ? D.mac % R.GOREVLER.length : 0 };
+    if (ag) { const o = ag.rakip.kadro, kl = l => l.find(id => K[id].rol === "kaleci"), sh = l => l.filter(id => K[id].rol !== "kaleci");
+      Object.assign(M, { net: ag, lig: true, kaleci: kl(ag.kadro), onlar: sh(o), rk: kl(o), zor: .5, rakip: ag.rakip.ad, rg: BOS, taktik: { kaptan: 1, gozcu: 1, ofsayt: 1, gazoz: 1 }, yonler: [] }); }
     // takimlar sahaya cikar: formalar burada hazirlanir
     $("vsRakip").textContent = M.rakip; $("vsO").innerHTML = $("vsB").innerHTML = ""; ekran("vs"); S.bos(); await bekle(60);
     await S.takimHazirla([M.kaleci, ...M.biz], [M.rk, ...M.onlar]); const m = M;
@@ -120,31 +124,43 @@
     $("vsO").innerHTML = sira([M.rk, ...M.onlar], "o"); $("vsB").innerHTML = sira([M.kaleci, ...M.biz], "b"); Ses.parla(); await bekle(2000); if (M !== m) return;
     Ses.duduk(); turBasla(); if (!D.nasil) nasil(true);
   }
+  const zar = is => { let a = (M.net.tohum ^ Math.imul(M.tur * 31 + is, 2654435761)) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const suretut = sn => { M.sure = M.kalan = sn; M.bitis = performance.now() + sn * 1000; };
+  function botKur() { // rakibin dizilisini bilgisayar yapar (arkadas macinda rakip dustuyse de)
+    M.bot = Kurallar.botHamle(M.onlar, M.biz, M.lig ? M.e[1] : null, M.lig ? M.e[0] : null, M.zor, M.rg, GEL(), Math.random, M.olay); M.rKul = null;
+    const dolu = [0, 1, 2].filter(i => M.bot[i]), bir = () => dolu[Math.floor(Math.random() * dolu.length)]; M.acik = M.net ? [] : [bir()]; M.rKaptan = M.lig && Math.random() < M.zor * AYAR.rakipKaptan ? bir() : null;
+  }
+  async function turNet() {
+    const m = M; M.faz = "sira"; M.bot = [null, null, null]; M.acik = []; M.rKaptan = M.rKul = null; M.rHazir = false; ekran("mac"); S.bos(); macCiz(); $("sure").hidden = true;
+    Ag.yolla({ t: "hazirim", tur: M.tur }); yaz(`${M.rakip} sahaya dönüyor...`); const t = await Ag.al(x => x.t === "tur" && x.tur === m.tur, 30000); if (M !== m) return; if (!t) { Ag.dus("rakip"); botKur(); }
+    M.faz = "plan"; suretut(M.tur === 1 ? 40 : 25); macCiz(); if (!M.olay) yaz(M.tur === 1 ? "İkiniz de aynı anda diziyorsunuz. Kartlar birlikte açılacak." : "Rakibinin aklını oku, koridorlarını seç."); else olayYaz();
+  }
+  const olayYaz = () => yaz(`${M.olay.ad}! ${M.olay.koridor != null ? `${KOR[M.olay.koridor]} iki sayılır` : M.olay.is[0].toLocaleUpperCase("tr") + M.olay.is.slice(1)}.`);
   function turBasla(devam) {
-    M.faz = "plan"; M.sec = null; M.sure = M.kalan = R.hamleSuresi(M.zor, !M.lig);
+    M.faz = "plan"; M.sec = null; suretut(R.hamleSuresi(M.zor, !M.lig));
     if (!devam) {
-      M.d = [null, null, null]; M.kul = M.tsec = null; M.hiz = 1; M.olay = M.lig && M.tur > 1 ? R.olaySec(Math.random, M.olayOnce) : null; M.olayOnce = M.olay?.id;
+      M.d = [null, null, null]; M.kul = M.tsec = null; M.hiz = 1; M.olay = M.lig && M.tur > 1 ? R.olaySec(M.net ? zar(1) : Math.random, M.olayOnce) : null; M.olayOnce = M.olay?.id;
       M.e = M.e.map(x => Math.min(AYAR.enerjiAzami, x + AYAR.enerjiTur + (M.olay?.enerji || 0)));
-      M.bot = Kurallar.botHamle(M.onlar, M.biz, M.lig ? M.e[1] : null, M.lig ? M.e[0] : null, M.zor, M.rg, D.gel, Math.random, M.olay);
-      const dolu = [0, 1, 2].filter(i => M.bot[i]), bir = () => dolu[Math.floor(Math.random() * dolu.length)]; M.acik = [bir()]; M.rKaptan = M.lig && Math.random() < M.zor * AYAR.rakipKaptan ? bir() : null;
+      if (canli()) return turNet(); botKur();
     }
     ekran("mac"); S.bos(); macCiz();
     const ac = M.acik.find(i => M.bot[i]), yener = ac != null && Object.values(ROLLER).find(r => r.yener === K[M.bot[ac]].rol)?.ad;
-    yaz(M.olay ? `${M.olay.ad}! ${M.olay.koridor != null ? `${KOR[M.olay.koridor]} iki sayılır` : M.olay.is[0].toLocaleUpperCase("tr") + M.olay.is.slice(1)}.` : M.lig && M.tur === 2 ? `Görev: ${R.GOREVLER[M.gorev].ad.toLocaleLowerCase("tr")}. Taktiklerin aşağıda, her biri bir kez.` : `${K[M.bot[ac]].ad} açık oynuyor. Karşısına ${yener} koyarsan +${AYAR.ustunluk} güç alırsın.`);
+    if (M.net) return M.olay ? olayYaz() : yaz("Rakibin yerine bilgisayar oynuyor."); if (M.olay) return olayYaz();
+    yaz(M.lig && M.tur === 2 ? `Görev: ${R.GOREVLER[M.gorev].ad.toLocaleLowerCase("tr")}. Taktiklerin aşağıda, her biri bir kez.` : `${K[M.bot[ac]].ad} açık oynuyor. Karşısına ${yener} koyarsan +${AYAR.ustunluk} güç alırsın.`);
   }
   /* ---- sureler ---- mac saati hep akar: her tur 15 dakika; kart dizerken ayrica geri sayim vardir */
   const saatYaz = () => { const s = M.tur > AYAR.tur && M.dk >= 90 ? "90:00" : `${String(Math.floor(M.dk)).padStart(2, "0")}:${String(Math.floor(M.dk % 1 * 60)).padStart(2, "0")}`; document.querySelectorAll(".saat").forEach(x => { if (x.textContent !== s) x.textContent = s; x.classList.toggle("son", M.dk >= 75); }); };
   let saatT = performance.now();
   setInterval(() => {
-    const t = performance.now(), dt = Math.min(.3, (t - saatT) / 1000); saatT = t; if (!M || M.faz === "vs" || M.faz === "son" || document.hidden) return;
+    const t = performance.now(), dt = Math.min(.3, (t - saatT) / 1000); saatT = t; if (!M || M.faz === "vs" || M.faz === "son" || (document.hidden && !M.net)) return;
     const a = Math.min(90, (Math.min(M.tur, AYAR.tur) - 1) * AYAR.turDk), son = a + AYAR.turDk;
     if (M.tur > AYAR.tur) M.dk = 90; else if (M.faz === "ara") M.dk = Math.min(son, M.dk + dt * 14); else if (M.dk < a) M.dk = Math.min(a, M.dk + dt * 20);
-    else if (M.faz === "plan" && !$("nasil").hidden) return; else M.dk = Math.min(a + { plan: 7, acil: 10, sut: 14.6 }[M.faz], M.dk + dt * (M.faz === "plan" ? 7 / M.sure : .9));
-    saatYaz(); if (M.faz !== "plan") return;
-    const once = Math.ceil(M.kalan); M.kalan -= dt; const sn = Math.max(0, Math.ceil(M.kalan)); $("sure").firstChild.style.width = Math.max(0, M.kalan / M.sure * 100) + "%"; $("sure").classList.toggle("az", sn <= 5);
-    if (sn !== once) { hazirYazi(); if (sn <= 5 && sn > 0) Ses.tik(); } if (M.kalan <= 0) { sr?.el?.remove(); sr = null; hazir(true); }
+    else if (M.faz === "plan" && !$("nasil").hidden && !M.net) return; else M.dk = Math.min(a + { sira: 0, bekle: 7, plan: 7, acil: 10, sut: 14.6 }[M.faz], M.dk + dt * (M.faz === "plan" || M.faz === "bekle" ? 7 / M.sure : .9));
+    saatYaz(); if (M.faz !== "plan" && M.faz !== "bekle") return;
+    const once = Math.ceil(M.kalan); M.kalan = M.net ? (M.bitis - t) / 1000 : M.kalan - dt; const sn = Math.max(0, Math.ceil(M.kalan)); $("sure").firstChild.style.width = Math.max(0, M.kalan / M.sure * 100) + "%"; $("sure").classList.toggle("az", sn <= 5);
+    if (sn !== once) { hazirYazi(); if (sn <= 5 && sn > 0 && M.faz === "plan") Ses.tik(); } if (M.kalan <= 0 && M.faz === "plan") { sr?.el?.remove(); sr = null; hazir(true); }
   }, 100);
-  const hazirYazi = () => { $("sure").hidden = M.faz !== "plan"; $("bHazir").innerHTML = M.faz === "plan" ? `Hazır<em class="${M.kalan <= 5 ? "az" : ""}">${Math.max(0, Math.ceil(M.kalan))}</em>` : "Hızlandır"; };
+  const hazirYazi = () => { $("sure").hidden = M.faz !== "plan" && M.faz !== "bekle"; $("bHazir").innerHTML = M.faz === "bekle" || M.faz === "sira" ? "Bekleniyor" : M.faz === "plan" ? `Hazır<em class="${M.kalan <= 5 ? "az" : ""}">${Math.max(0, Math.ceil(M.kalan))}</em>` : "Hızlandır"; };
   async function duyuru(t, alt, ms = 1700) { const d = $("duyuru"); $("hukum").hidden = true; d.innerHTML = `<b>${t}</b>${alt || ""}`; d.hidden = false; await bekle(ms); d.hidden = true; }
   async function saatiBitir() { M.faz = "ara"; const son = Math.min(M.tur, AYAR.tur) * AYAR.turDk; while (M.dk < son - .01) await bekle(60); }
   // atakta oyalanma yok: sure dolunca bos doner
@@ -152,7 +168,7 @@
     const c = $("atakSure"); c.hidden = false; const an = c.firstChild.animate([{ width: "100%" }, { width: "0%" }], { duration: sn * 1000 }); let z;
     return Promise.race([soz, new Promise(r => z = setTimeout(() => r(null), sn * 1000))]).then(v => { clearTimeout(z); an.cancel(); c.hidden = true; if (v == null) { cozNisan = null; cek = null; S.nisanGoster(null); S.pasNisan(null); $("parmak").hidden = true; $("secim").hidden = true; } return v; });
   }
-  const sureBitti = async () => { de(""); Ses.duduk(); await buyuk("Süre bitti!", false); };
+  const sureBitti = async () => { yazN("Rakibin süresi bitti!", true); de(""); Ses.duduk(); await buyuk("Süre bitti!", false); };
   const yaz = t => { $("macYazi").textContent = t; };
   const harcanan = () => M.d.reduce((t, x) => t + (x ? K[x].bedel : 0), 0);
   function skor() { $("sMac").textContent = $("sSut").textContent = $("sSon").textContent = `${M.g[0]} : ${M.g[1]}`; $("macTur").textContent = `${M.rakip}, ${M.tur > AYAR.tur ? "penaltılar" : `${M.tur}. tur / ${AYAR.tur}`}`; document.querySelectorAll(".cosku").forEach(c => { c.innerHTML = `${M.cosku > 2 ? "Süper vuruş hazır" : "Coşku"}${[0, 1, 2].map(i => `<i class="${i < M.cosku ? "d" : ""}"></i>`).join("")}`; }); }
@@ -164,16 +180,17 @@
   }
   function macCiz() {
     skor(); const h = harcanan(), kalan = M.e[0] - h;
-    $("rakipEl").innerHTML = M.onlar.map(id => `<span class="mini" title="${K[id].ad}, ${ROLLER[K[id].rol].ad}"><img src="${yuz(id, "o")}" alt="${K[id].ad}"><b>${R.deger(id, "guc", M.rg)}</b></span>`).join("") + (M.lig ? `<span>${M.e[1]} enerji</span>` : "");
+    $("rakipEl").innerHTML = M.onlar.map(id => `<span class="mini" title="${K[id].ad}, ${ROLLER[K[id].rol].ad}"><img src="${yuz(id, "o")}" alt="${K[id].ad}"><b>${R.deger(id, "guc", M.rg)}</b></span>`).join("") + (M.lig ? `<span>${M.rHazir && M.faz !== "acil" ? "Hazır!" : `${M.e[1]} enerji`}</span>` : "");
     const gor = [0, 1, 2].map(i => M.acik.includes(i) ? M.bot[i] : null), ek = { olay: M.olay, kaptan: M.kul?.tip === "kaptan" ? M.kul.k : null };
-    const on = (i, id) => { const d = [...M.d]; if (id) { const e = d.indexOf(id); if (e >= 0) d[e] = null; d[i] = id; } return R.carpis(d, gor, D.gel, M.rg, ek).koridor[i]; };
+    const on = (i, id) => { const d = [...M.d]; if (id) { const e = d.indexOf(id); if (e >= 0) d[e] = null; d[i] = id; } return R.carpis(d, gor, GEL(), M.rg, ek).koridor[i]; };
     $("saha").innerHTML = [0, 1, 2].map(i => { const ac = M.acik.includes(i), k = ac && gor[i] && M.d[i] ? on(i) : null, t = M.sec && !M.d[i] && ac && gor[i] ? on(i, M.sec).kazanan : null;
       return `<div class="kor ${ek.kaptan === i ? "kaptanli" : ""} ${M.olay?.koridor === i ? "altin" : ""} ${M.tsec === "kaptan" ? "secilir" : ""}" data-k="${i}"><div class="yer a">${!ac ? '<div class="kapali"></div>' : gor[i] ? kart(gor[i], { enerji: M.lig, gel: M.rg, t: "o" }) : "Boş"}</div><div class="karsi">${k ? karsiH(k.a, k.b, k.kazanan) : ""}</div><div class="yer b ${M.sec && !M.d[i] ? "hedef" : ""}">${M.d[i] ? kart(M.d[i], { enerji: M.lig, t: "b" }) : t != null ? ["Geride", "Eşit", "Önde"][t + 1] : ["Sol", "Orta", "Sağ"][i]}</div></div>`; }).join("");
     $("olay").hidden = !M.olay || M.faz !== "plan"; if (M.olay) $("olay").textContent = M.olay.koridor != null ? `${KOR[M.olay.koridor]} x2` : `${M.olay.ad}: ${M.olay.is}`; $("hukum").hidden = true;
     $("taktik").hidden = !M.taktik; $("taktik").innerHTML = M.taktik ? Object.entries(R.TAKTIK).map(([t, x]) => `<button data-t="${t}" class="${M.kul?.tip === t ? "aktif" : M.tsec === t ? "sec" : !M.taktik[t] || M.kul ? "bitti" : ""}" aria-label="${x.ad}: ${x.is}"><svg viewBox="0 0 24 24" width="24" height="24">${IKON[t]}</svg>${x.ad}</button>`).join("") : "";
     $("enerji").innerHTML = M.lig ? `<span>Enerji ${kalan}</span>` + Array.from({ length: AYAR.enerjiAzami }, (_, i) => `<i class="${i < kalan ? "d" : i < M.e[0] ? "h" : ""}"></i>`).join("") : ""; $("enerji").hidden = !M.lig;
     $("el").innerHTML = M.biz.map(id => kart(id, { t: "b", enerji: M.lig, c: (M.sec === id ? "sec " : "") + (M.d.includes(id) || (M.lig && K[id].bedel > kalan) ? "soluk" : "") })).join("");
-    hazirYazi(); $("bHazir").disabled = M.faz === "plan" && !(M.lig ? h : M.d.every(Boolean));
+    hazirYazi(); $("bHazir").disabled = M.faz === "sira" || M.faz === "bekle" || M.faz === "plan" && !(M.lig ? h : M.d.every(Boolean));
+    if (canli() && M.faz === "plan" && M.sonTas !== M.tur + M.d.join()) { M.sonTas = M.tur + M.d.join(); Ag.yolla({ t: "taslak", d: M.d }); }
   }
   function yerlestir(id, i) {
     const eski = M.d.indexOf(id), y = [...M.d]; if (eski >= 0) { y[eski] = y[i]; } y[i] = id;
@@ -203,16 +220,16 @@
   $("taktik").onclick = e => {
     const t = e.target.closest("[data-t]")?.dataset.t, x = R.TAKTIK[t]; if (!t || M.faz !== "plan") return; Ses.tik();
     if (M.kul) return yaz(`Bu tur taktiğini kullandın: ${R.TAKTIK[M.kul.tip].ad}.`); if (!M.taktik[t]) return yaz(`${x.ad} bu maçta kullanıldı.`);
-    M.sec = null; if (M.tsec !== t) { M.tsec = t; yaz(`${x.ad}: ${x.is} ${t === "kaptan" ? "Koridora dokun." : "Kullanmak için tekrar dokun."}`); return macCiz(); }
+    M.sec = null; if (M.net && t === "gozcu" && !canli()) return yaz("Gözcü artık gerekmiyor, rakip çıktı."); const is = M.net && t === "gozcu" ? "Bu tur rakibin dizilişini canlı görürsün." : x.is; if (M.tsec !== t) { M.tsec = t; yaz(`${x.ad}: ${is} ${t === "kaptan" ? "Koridora dokun." : "Kullanmak için tekrar dokun."}`); return macCiz(); }
     M.tsec = null; if (t === "kaptan") return macCiz(); M.kul = { tip: t }; M.taktik[t] = 0; Ses.parla();
-    if (t === "gozcu") { M.acik = [0, 1, 2]; yaz("Rakibin bütün kartları açık!"); } if (t === "gazoz") { M.e[0] = Math.min(AYAR.enerjiAzami, M.e[0] + x.enerji); yaz("Buz gibi! +3 enerji."); } if (t === "ofsayt") yaz("Tuzak kuruldu. Rakip atağa çıkarsa bayrak kalkar."); macCiz();
+    if (t === "gozcu") { M.acik = [0, 1, 2]; if (canli()) Ag.yolla({ t: "gozcu" }); yaz(M.net ? "Rakibin dizilişini canlı görüyorsun. O da gözcüden haberdar!" : "Rakibin bütün kartları açık!"); } if (t === "gazoz") { M.e[0] = Math.min(AYAR.enerjiAzami, M.e[0] + x.enerji); yaz("Buz gibi! +3 enerji."); } if (t === "ofsayt") yaz("Tuzak kuruldu. Rakip atağa çıkarsa bayrak kalkar."); macCiz();
   };
   $("bNasil").onclick = () => { Ses.tik(); nasil(true); }; $("bNasilK").onclick = () => { Ses.tik(); nasil(false); };
 
   // Carpisma adim adim: once ana guc, sonra eklenen her puan, sonra koridorun sahibi
   async function hazir(doldu) {
-    if (M.faz === "acil") { M.hiz = .2; return; } if (M.faz !== "plan") return; M.faz = "acil"; M.sec = M.tsec = null; const ak = ms => bekle(ms * M.hiz); macCiz(); if (M.lig) { M.e[0] -= harcanan(); M.e[1] -= M.bot.reduce((t, x) => t + (x ? K[x].bedel : 0), 0); }
-    const s = R.carpis(M.d, M.bot, D.gel, M.rg, { olay: M.olay, kaptan: M.kul?.tip === "kaptan" ? M.kul.k : null, rKaptan: M.rKaptan }), kor = [...document.querySelectorAll(".kor")]; yaz(doldu === true ? "Süre doldu! Takım böyle çıkıyor." : "Kartlar açılıyor..."); if (doldu === true) { Ses.duduk(); await ak(900); }
+    if (M.faz === "acil") { M.hiz = .2; return; } if (M.faz !== "plan") return; M.sec = M.tsec = null; if (M.net && !await kartlariAc()) return; M.faz = "acil"; const ak = ms => bekle(ms * M.hiz); macCiz(); if (M.lig) { M.e[0] -= harcanan(); M.e[1] -= M.bot.reduce((t, x) => t + (x ? K[x].bedel : 0), 0); }
+    const s = R.carpis(M.d, M.bot, GEL(), M.rg, { olay: M.olay, kaptan: M.kul?.tip === "kaptan" ? M.kul.k : null, rKaptan: M.rKaptan }), kor = [...document.querySelectorAll(".kor")]; yaz(doldu === true ? "Süre doldu! Takım böyle çıkıyor." : "Kartlar açılıyor..."); if (doldu === true) { Ses.duduk(); await ak(900); }
     for (let i = 0; i < 3; i++) {
       const k = s.koridor[i], a = kor[i].querySelector(".a"), b = kor[i].querySelector(".b"), o = kor[i].querySelector(".karsi"), g = [k.pa[0]?.[1] || 0, k.pb[0]?.[1] || 0], ben = M.d[i] && K[M.d[i]].ad, rak = M.bot[i] && K[M.bot[i]].ad; kor[i].classList.add("sira");
       await ak(300); a.innerHTML = M.bot[i] ? kart(M.bot[i], { enerji: M.lig, gel: M.rg, t: "o" }) : "Boş"; Ses.tik(); o.innerHTML = karsiH(g[0], g[1], 0); yaz(`${KOR[i]}: ${ben ? `${ben} ${sayi(g[0])}` : "sen yoksun"}, ${rak ? `${rak} ${sayi(g[1])}` : "rakip yok"}`); await ak(750);
@@ -224,19 +241,20 @@
       if (ben || rak) Ses.carp(); await ak(170); o.innerHTML = karsiH(k.a, k.b, k.kazanan); kor[i].classList.remove("sira"); kor[i].classList.add(k.kazanan > 0 ? "senin" : k.kazanan < 0 ? "onun" : "esit"); (k.kazanan > 0 ? a : k.kazanan < 0 ? b : null)?.querySelector(".kart")?.classList.add("soluk");
       yaz(`${KOR[i]} ${k.kazanan > 0 ? "senin" : k.kazanan < 0 ? "rakibin" : "berabere"}${k.kazanan && k.kat > 1 ? ", iki sayılır!" : "."}`); await ak(700);
     }
-    const huk = $("hukum"), ofsayt = s.taraf < 0 && M.kul?.tip === "ofsayt"; huk.className = s.taraf > 0 || ofsayt ? "b" : s.taraf ? "o" : ""; huk.innerHTML = `<span>Koridorlar<b><i>${s.sayi[0]}</i><i>${s.sayi[1]}</i></b></span>${ofsayt ? "Ofsayt! Atak iptal" : s.taraf > 0 ? "Atak senin!" : s.taraf ? "Atak rakibin" : "Atak yok"}`; huk.hidden = false; if (ofsayt) Ses.duduk(); else if (s.taraf > 0) Ses.parla();
+    const huk = $("hukum"), ofsayt = s.taraf < 0 && M.kul?.tip === "ofsayt" || s.taraf > 0 && M.rKul?.tip === "ofsayt"; huk.className = s.taraf > 0 !== ofsayt ? "b" : s.taraf ? "o" : ""; huk.innerHTML = `<span>Koridorlar<b><i>${s.sayi[0]}</i><i>${s.sayi[1]}</i></b></span>${ofsayt ? "Ofsayt! Atak iptal" : s.taraf > 0 ? "Atak senin!" : s.taraf ? "Atak rakibin" : "Atak yok"}`; huk.hidden = false; if (ofsayt) Ses.duduk(); else if (s.taraf > 0) Ses.parla();
     if (s.koridor.some(k => k.ustun > 0 && k.kazanan > 0)) coskuArt();
-    const pz = s.taraf && !ofsayt ? R.pozisyon(s, s.taraf > 0 ? M.d : M.bot, s.taraf > 0 ? D.gel : M.rg) : null;
-    yaz(ofsayt ? "Bayrak kalktı, rakibin atağı durdu." : !s.taraf ? "Tam eşitlik, kimse atağa çıkamadı." : s.esitlik ? `Koridorlar eşit, toplam gücü yüksek olan ${s.taraf > 0 ? "sensin" : "rakip"}!` : `${s.taraf > 0 ? "Atak senin" : "Atak rakibin"}: ${{ frikik: "serbest vuruş!", karsi: pz.depar ? `${K[pz.depar].ad} depar attı!` : "savunma dağıldı!", merkez: "ortadan geliniyor.", kanat: "kanattan geliniyor." }[pz.tip]}`); skor(); await bekle(1900);
-    if (s.taraf > 0) await atak(s, pz); else if (s.taraf && !ofsayt) await savun(s, pz);
+    const pz = s.taraf && !ofsayt ? R.pozisyon(s, s.taraf > 0 ? M.d : M.bot, s.taraf > 0 ? GEL() : M.rg, M.net ? zar(2) : Math.random) : null;
+    yaz(ofsayt ? s.taraf > 0 ? "Rakip ofsayt tuzağı kurmuş, atağın durdu." : "Bayrak kalktı, rakibin atağı durdu." : !s.taraf ? "Tam eşitlik, kimse atağa çıkamadı." : s.esitlik ? `Koridorlar eşit, toplam gücü yüksek olan ${s.taraf > 0 ? "sensin" : "rakip"}!` : `${s.taraf > 0 ? "Atak senin" : "Atak rakibin"}: ${{ frikik: "serbest vuruş!", karsi: pz.depar ? `${K[pz.depar].ad} depar attı!` : "savunma dağıldı!", merkez: "ortadan geliniyor.", kanat: "kanattan geliniyor." }[pz.tip]}`); skor(); await bekle(1900);
+    if (s.taraf > 0 && !ofsayt) { await atak(s, pz); atakBitti(); } else if (s.taraf && !ofsayt) await (canli() ? savunNet(s, pz) : savun(s, pz));
     if (M.tur === AYAR.tur / 2 || M.tur === AYAR.tur) { ekran("mac"); S.bos(); await saatiBitir(); Ses.duduk(); }
     if (M.tur >= AYAR.tur) { const es = M.g[0] === M.g[1]; await duyuru(es ? "90 dakika doldu" : "Maç bitti!", es ? "Skor eşit, penaltılara gidiyoruz" : `${M.g[0]} : ${M.g[1]}`, 2000); if (!es) return bitir(); M.tur++; return penaltilar(); }
     if (M.tur === AYAR.tur / 2) await duyuru("Devre arası", `${M.g[0]} : ${M.g[1]}`); M.tur++;
     turBasla();
   }
   async function penaltilar() {
-    const sirala = (a, g) => [...a].sort((x, y) => R.deger(y, "sut", g) - R.deger(x, "sut", g)), a = sirala(M.biz, D.gel), b = sirala(M.onlar, M.rg);
-    for (let i = 0; M.g[0] === M.g[1]; i++) { await sut(a[i % 4], "penalti"); await kurtar(b[i % 4], "penalti"); }
+    const sirala = (a, g) => [...a].sort((x, y) => R.deger(y, "sut", g) - R.deger(x, "sut", g)), a = sirala(M.biz, GEL()), b = sirala(M.onlar, M.rg);
+    const ben = async i => { await sut(a[i % 4], "penalti"); atakBitti(); }, o = i => canli() ? savunNet(null, null, () => kurtar(b[i % 4], "penalti")) : kurtar(b[i % 4], "penalti"), ilk = !M.net || Ag.ben === 0;
+    for (let i = 0; M.g[0] === M.g[1]; i++) { await (ilk ? ben(i) : o(i)); await (ilk ? o(i) : ben(i)); }
     bitir();
   }
 
@@ -248,17 +266,19 @@
   async function buyuk(t, iyi, ms = 1500) { const b = $("buyuk"); b.textContent = t; b.dataset.iyi = iyi ? 1 : 0; b.style.fontSize = t.length > 9 ? "clamp(34px,10vw,54px)" : ""; b.className = "v"; await bekle(ms); b.className = ""; }
   const sec2 = (...l) => new Promise(r => { $("secim").dataset.n = l.length; $("secim").innerHTML = l.map((x, i) => `<button class="${["koyu", "ana", "yan"][i]}">${x[0]}<small>${x[1]}</small></button>`).join(""); $("secim").hidden = false; [...$("secim").children].forEach((b, i) => b.onclick = () => { Ses.tik(); $("secim").hidden = true; r(i); }); });
   const kar4 = (l, n) => [...l].map(x => [sallan(), x]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
+  let karSav; const yazN = (y, iyi) => canli() && Ag.ilet({ a: "yazi", y, iyi });
   async function atak(s, pz) {
     if (pz.tip === "frikik") return sut(enIyi(M.biz, "sut"), "frikik", { yan: pz.yan });
     if (pz.tip === "karsi") return sut(pz.depar || s.vuran, "karsi");
     const kanat = pz.tip === "kanat", veren = kanat ? enIyi(s.alan.filter(i => i !== 1).map(i => M.d[i]), "pas") : enIyi(s.alan.map(i => M.d[i]), "pas"), solo = kanat ? "dar" : "uzak", vuran = kanat ? veren : s.vuran;
-    sahneAc(kanat ? `${K[veren].ad} kanatta` : `${K[veren].ad} ortada`); S.sutSahnesi(vuran, M.rk, { biz: true, poz: solo, yan: pz.yan, sav: kar4(M.onlar, 2), hiz: kaos() });
-    de("Atağı nasıl bitireceksin?");
+    sahneAc(kanat ? `${K[veren].ad} kanatta` : `${K[veren].ad} ortada`); S.sutSahnesi(vuran, M.rk, { biz: true, poz: solo, yan: pz.yan, sav: karSav = kar4(M.onlar, 2), hiz: kaos() });
+    Ag.canli && M.net && Ag.ilet({ a: "karar", ad: kanat ? `${K[veren].ad} kanatta` : `${K[veren].ad} ortada`, vuran, poz: solo, yan: pz.yan, sav: karSav }); de("Atağı nasıl bitireceksin?");
     const digerleri = M.biz.filter(x => x !== veren), c = await sureli(sec2(["Kendin vur", kanat ? "Dar açıdan" : "Uzaktan"], kanat ? ["Orta aç", "Kafa vuruşu"] : ["Ara pası", "Arkadaşını kaçır"], ["Çalım at", "İki kişiyi geç"]), R.KARAR);
-    if (c == null) { Ses.eyvah(); return buyuk("Topu kaptırdın!", false); }
-    if (c === 2) return calim([...s.alan.map(i => M.d[i])].sort((a, b) => R.calimSuresi(b, M.zor, D.gel) - R.calimSuresi(a, M.zor, D.gel))[0]);
+    if (c == null) { yazN("Top sende!", true); Ses.eyvah(); return buyuk("Topu kaptırdın!", false); }
+    if (c === 2) return (canli() ? calimNet : calim)([...s.alan.map(i => M.d[i])].sort((a, b) => R.calimSuresi(b, M.zor, GEL()) - R.calimSuresi(a, M.zor, GEL()))[0]);
     if (!c) return sut(vuran, solo, { yan: pz.yan });
     if (kanat) return kafa(veren, enIyi(digerleri, "sut"), pz.yan);
+    if (canli()) return pasNet(veren, digerleri);
     const alan = [...digerleri].sort((a, b) => bizde(b, "sut") - bizde(a, "sut")).slice(0, 2);
     sahneAc(`${K[veren].ad} pas veriyor`); S.pasSahnesi({ veren, alan, sav: kar4(M.onlar, M.zor > .55 ? 3 : 2), hiz: kaos(), bizim: true }); de("Toptan koşan arkadaşına doğru çek. Koştuğu yerin önüne at!");
     await bekle(500); parmak(); const n = await sureli(new Promise(r => cozNisan = { tip: "pas", r }), R.nisanSuresi(M.zor)); $("parmak").hidden = true; de(""); if (!n) return sureBitti();
@@ -268,7 +288,7 @@
   }
   async function calim(id) {
     sahneAc(`${K[id].ad} çalımda`); de("Savunmacı kayınca öbür tarafa dokun!"); cozNisan = { tip: "calim" };
-    const y = await S.calimSahnesi({ vuran: id, sav: kar4(M.onlar, 2), sure: R.calimSuresi(id, M.zor, D.gel) }); cozNisan = null; de("");
+    const y = await S.calimSahnesi({ vuran: id, sav: kar4(M.onlar, 2), sure: R.calimSuresi(id, M.zor, GEL()) }); cozNisan = null; de("");
     if (y.tip === "gecti") { M.st.calim++; Ses.parla(); await buyuk("Geçti gitti!", true, 700); return sut(id, "karsi"); }
     if (sallan() < .35) { Ses.duduk(); await buyuk("Faul!", true, 1000); return y.no ? sut(enIyi(M.biz, "sut"), "penalti") : sut(enIyi(M.biz, "sut"), "frikik", { yan: sallan() < .5 ? -1 : 1 }); }
     Ses.eyvah(); return buyuk("Kaptırdın!", false);
@@ -278,28 +298,33 @@
 
   // Oyuncunun sutu: suruklenen yol = nisan + falso
   async function sut(vuran, poz, o = {}) {
-    const p = R.POZ[poz], rf = R.deger(M.rk, "refleks", M.rg); sahneAc(`${K[vuran].ad}, ${p.ad.toLocaleLowerCase("tr")}`); S.sutSahnesi(vuran, M.rk, { biz: true, poz, yan: o.yan, sav: kar4(M.onlar, p.sav), hiz: kaos() });
+    const p = R.POZ[poz], rf = R.deger(M.rk, "refleks", M.rg); sahneAc(`${K[vuran].ad}, ${p.ad.toLocaleLowerCase("tr")}`); const sav = kar4(M.onlar, p.sav); S.sutSahnesi(vuran, M.rk, { biz: true, poz, yan: o.yan, sav, hiz: kaos() }); if (canli()) Ag.ilet({ a: "sutHazir", vuran, poz, yan: o.yan, sav });
     const sup = M.cosku > 2; de((sup ? "Süper vuruş! " : "") + { penalti: "Toptan kaleye doğru çek, nişan aldığın yerde bırak.", uzak: "Savunmacıların arası açılınca vur!", dar: "Parmağını kavisli çek, top falso alsın.", karsi: "Kaleci açıldı, köşeyi bul!", frikik: "Barajın üstünden aşır ya da kavisle dolan." }[poz]);
     await bekle(650); parmak(); const n = await sureli(new Promise(r => cozNisan = { tip: "sut", r }), R.nisanSuresi(M.zor)); $("parmak").hidden = true; de(""); if (!n) return sureBitti();
     const top = R.sutSapma(n, bizde(vuran, "sut"), n.hiz, sup ? .1 : p.sapma * (yildiz(vuran) && K[vuran].rol === "golcu" ? .5 : 1)), dalis = R.botDalis(Math.max(0, rf - (sup ? 5 : 0)), top, n.hiz);
     if (sup) { M.cosku = 0; skor(); Ses.parla(); }
+    if (canli()) {
+      const b = S.blokHesap(top, n.egri), sure = R.topSuresi(bizde(vuran, "sut"), M.zor) * ({ karsi: .88, uzak: 1.12, frikik: 1.12 }[poz] || 1) * (1.14 - n.hiz * .24) * (sup ? .88 : 1);
+      const no = Ag.ilet({ a: "sut", vuran, poz, top, egri: n.egri, sure, sup, ...b }); return bizimSonuc(await sutNet(no, top, n.egri, sure + .6, b.blok, false, () => R.kurtarir(rf, dalis, top, p.acik)), vuran, { ...o, sup });
+    }
     const sonuc = await S.sutCek(top, n.egri, (sup ? .8 : 1) * (1 - n.hiz * .38) * (p.z > 9 ? 1.2 : 1), dalis, () => !R.isabet(top) ? "disari" : R.kurtarir(rf - (sup ? 3 : 0), dalis, top, p.acik) ? "kurtaris" : "gol");
     return bizimSonuc(sonuc, vuran, { ...o, sup });
   }
   async function bizimSonuc(sonuc, vuran, o) {
     if (sonuc !== "gol") {
-      Ses.eyvah(); await buyuk({ kurtaris: "Kurtardı!", disari: "Dışarı!", blok: "Savunma!", iska: "Iska!" }[sonuc], false); if (o.korner || M.tur > AYAR.tur || (sonuc !== "kurtaris" && sonuc !== "blok") || sallan() > .25) return;
+      Ses.eyvah(); await buyuk({ kurtaris: "Kurtardı!", disari: "Dışarı!", blok: "Savunma!", iska: "Iska!", uzak: "Uzaklaştırdı!" }[sonuc], false); if (o.korner || M.tur > AYAR.tur || (sonuc !== "kurtaris" && sonuc !== "blok") || sallan() > .25) return;
       const veren = enIyi(M.biz, "pas"); await buyuk("Korner!", true, 900); return kafa(veren, enIyi(M.biz.filter(x => x !== veren), "sut"), sallan() < .5 ? -1 : 1, true);
     }
     M.g[0]++; M.golcu = vuran; M.st.gol++; if (o.asist) { M.st.asist++; coskuArt(); } if (o.sup) M.st.super++; skor(); Ses.gol(); await buyuk("Gol!", true, 1050);
     S.golSevinci(vuran); if (o.asist) de(`Asist: ${K[o.asist].ad}`); await bekle(2700); de("");
   }
   async function kafa(veren, vuran, yan, korner) {
-    sahneAc(korner ? `korner, ${K[veren].ad}` : `${K[veren].ad} ortalıyor`); S.sutSahnesi(vuran, M.rk, { biz: true, poz: "kafa", yan }); de(`Halka kapanınca kaleye dokun, ${K[vuran].ad} oraya kafa atar.`); await bekle(1500);
-    const rf = R.deger(M.rk, "refleks", M.rg), iska = S.ortaAc(yan, 1.35 - M.zor * .35), n = await Promise.race([iska, new Promise(r => cozNisan = { tip: "kafa", r })]); cozNisan = null; de("");
-    if (n === "iska") return bizimSonuc("iska", vuran, { korner });
+    sahneAc(korner ? `korner, ${K[veren].ad}` : `${K[veren].ad} ortalıyor`); S.sutSahnesi(vuran, M.rk, { biz: true, poz: "kafa", yan, es: canli() ? enGuclu(M.onlar)[0] : null }); if (canli()) Ag.ilet({ a: "kafaHazir", veren, vuran, yan, korner }); de(`Halka kapanınca kaleye dokun, ${K[vuran].ad} oraya kafa atar.`); await bekle(1500);
+    if (canli()) Ag.ilet({ a: "orta", yan }); const rf = R.deger(M.rk, "refleks", M.rg), iska = S.ortaAc(yan, 1.35 - M.zor * .35), n = await Promise.race([iska, new Promise(r => cozNisan = { tip: "kafa", r })]); cozNisan = null; de("");
+    if (n === "iska" || Math.abs(n.hata) > .34) yazN("Iska!", true); if (n === "iska") return bizimSonuc("iska", vuran, { korner });
     const hata = Math.abs(n.hata) * (1.15 - bizde(veren, "pas") * .05); if (Math.abs(n.hata) > .34) return bizimSonuc("iska", vuran, {}); if (hata < .07) coskuArt();
     const top = R.sutSapma(n, bizde(vuran, "sut"), .6, 1 + hata * 9), dalis = R.botDalis(rf, top, .8 - hata);
+    if (canli()) { const sure = R.topSuresi(bizde(vuran, "sut"), M.zor) * .85, no = Ag.ilet({ a: "kafa", vuran, yan, top, sure, hata: Math.abs(n.hata) }); return bizimSonuc(await sutNet(no, top, 0, sure + .8, null, true, () => R.kurtarir(rf, dalis, top, true)), vuran, { asist: veren, korner }); }
     return bizimSonuc(await S.sutCek(top, 0, .5, dalis, () => !R.isabet(top) ? "disari" : R.kurtarir(rf, dalis, top, true) ? "kurtaris" : "gol", true), vuran, { asist: veren, korner });
   }
 
@@ -339,19 +364,126 @@
       de(`Top havadayken gittiği yere dokun! ${K[vuran].ad} en çok ${["sol", "orta", "sağ"][c[0] + 1]} ${c[1] ? "üst" : "alt"} köşeyi sever.`); await bekle(1900 + sallan() * 900); }
     let top = R.sutSapma(R.botNisan(vuran), sutu, .6, .8), dalis = null; if (p.duvar) top.y = Math.max(1.75, top.y);
     const egri = hazirSahne ? 0 : (sallan() - .5) * (1.5 + M.zor * 3), sure = R.topSuresi(sutu, M.zor) * ({ karsi: .88, kafa: .85, uzak: 1.12, frikik: 1.12 }[poz] || 1);
-    const bitti = S.sutCek(top, egri, sure, null, () => !R.isabet(top) ? "disari" : dalis && R.kurtarir(rf, dalis, top, false) ? "kurtaris" : "gol", hazirSahne); S.ipucu(.12 + M.zor * .55);
-    cozNisan = { tip: "dal", r: h => { const d = S.dalisYap(h); if (d) dalis = R.dalisUlas(rf, yildiz(kl), d.bas, h, d.kalan); } };
-    const sonuc = await bitti; cozNisan = null; de("");
-    if (sonuc === "gol") { M.g[1]++; M.rGolcu = vuran; skor(); Ses.eyvah(); return buyuk(dalis ? "Gol yedin!" : "Uçmadın!", false, 1700); }
-    if (sonuc === "kurtaris") { M.st.kurtaris++; coskuArt(); skor(); Ses.parla(); } return buyuk(sonuc === "kurtaris" ? "Kurtardın!" : "Dışarı!", true);
+    return kurtarUcus({ vuran, top, egri, sure, kafa: hazirSahne });
   }
+  // top havada: dokunulan yere kaleci ucar. no: arkadas macinda sonucu bekleyen atisin numarasi
+  async function kurtarUcus({ vuran, top, egri, sure, kafa, sup, blok, no }) {
+    const kl = M.kaleci, rf = bizde(kl, "refleks") - (sup ? 3 : 0); let dalis = null; const cevap = m => no && canli() && Ag.ilet({ p: 1, no, ...m });
+    const bitti = S.sutCek(top, egri, sure, null, () => !R.isabet(top) ? "disari" : dalis && R.kurtarir(rf, dalis, top, false) ? "kurtaris" : "gol", kafa, no ? { blok } : {}); S.ipucu(.12 + M.zor * .55);
+    cozNisan = { tip: "dal", r: h => { const d = S.dalisYap(h); if (d) { dalis = R.dalisUlas(rf, yildiz(kl), d.bas, h, d.kalan); cevap({ dal: dalis }); } } };
+    const sonuc = await bitti; cozNisan = null; de(""); cevap({ son: sonuc });
+    if (sonuc === "gol") { M.g[1]++; M.rGolcu = vuran; skor(); Ses.eyvah(); await buyuk(dalis ? "Gol yedin!" : "Uçmadın!", false, 1700); if (no && canli()) { S.golSevinci(vuran, "o"); await bekle(1800); } return; }
+    if (sonuc === "kurtaris") { M.st.kurtaris++; coskuArt(); skor(); Ses.parla(); } return buyuk({ kurtaris: "Kurtardın!", blok: "Savunman kesti!" }[sonuc] || "Dışarı!", true);
+  }
+
+  /* ---- arkadas maci ---- atak yapan yonetir (Ag.ilet), savunan ayni ani kendi telefonunda oynar ve sonucu soyler */
+  let parcaF = null; const CEVAP = 12000;
+  // karsinin cevabi: ara hareketler f'ye, son sonuc geri doner; gelmezse null
+  const yanit = (no, f) => new Promise(r => { const bit = v => { clearTimeout(z); clearInterval(c); parcaF = null; r(v); }, z = setTimeout(() => { Ag.dus("rakip"); bit(null); }, CEVAP), c = setInterval(() => canli() || bit(null), 200); parcaF = m => { if (m.no !== no) return; f(m); if (m.son) bit(m.son); }; });
+  const rakipEnerji = () => { M.e[1] = Math.min(AYAR.enerjiAzami, M.e[1] + 1); };
+  function atakBitti() { if (canli()) Ag.ilet({ a: "bitti", g: M.g }); }
+  async function sutNet(no, top, egri, sure, blok, kafa, kurtarirMi) {
+    let son = null; const u = S.sutCek(top, egri, sure, null, () => son, kafa, { bekle: true, blok });
+    yanit(no, m => { if (m.dal) S.kaleciDal(m.dal); if (m.son === "uzak") { rakipEnerji(); S.ucusKes("uzak"); } }).then(v => son = v || (!R.isabet(top) ? "disari" : kurtarirMi() ? "kurtaris" : "gol")); return u;
+  }
+  async function calimNet(id) {
+    const sav = enGuclu(M.bot.filter(Boolean).length ? M.bot.filter(Boolean) : M.onlar)[0], sure = R.mudahaleSuresi(sav, id, .55); sahneAc(`${K[id].ad} çalımda`); de("Bir yana dokun ve fırla! İstersen bir kez yön değiştir, rakibini kandır.");
+    const no = Ag.ilet({ a: "calim", id, sav, sure }), ag = { atak: true, yon: (y, t) => Ag.ilet({ p: 1, yon: y, t, no }) }; cozNisan = { tip: "calim" };
+    yanit(no, m => { if (m.kay) S.calimKay(m.kay); }).then(v => ag.son = v || (sallan() < .5 ? "gecti" : "kesildi")); const y = await S.calimSahnesi({ vuran: id, sav: [sav], sure, ag }); cozNisan = null; de("");
+    if (y.tip === "gecti") { M.st.calim++; Ses.parla(); await buyuk("Geçti gitti!", true, 700); return sut(id, "karsi"); }
+    if (y.tip === "faul") { Ses.duduk(); await buyuk("Faul!", true, 1000); return sut(enIyi(M.biz, "sut"), "penalti"); }
+    rakipEnerji(); Ses.eyvah(); return buyuk("Kaptırdın!", false);
+  }
+  async function pasNet(veren, alan) {
+    const sav = enGuclu(M.bot.filter(Boolean).length ? M.bot.filter(Boolean) : M.onlar)[0]; sahneAc(`${K[veren].ad} pas veriyor`); S.pasSahnesi({ veren, alan, sav: [sav], bizim: true, ag: true }); Ag.ilet({ a: "pasHazir", veren, alan, sav });
+    de("Üç arkadaşından birine doğru çek. Rakip kime attığını görünce araya girmeye çalışır!"); await bekle(500); parmak(); const n = await sureli(new Promise(r => cozNisan = { tip: "pas", r }), R.nisanSuresi(M.zor)); $("parmak").hidden = true; de(""); if (!n) return sureBitti();
+    const i = S.pasHedef(n), sure = 1.12 - M.zor * .33 - bizde(veren, "pas") * .015; let y;
+    if (canli()) { const no = Ag.ilet({ a: "pas", i, sure }), u = S.rakipPas(i, sure + .45, true); yanit(no, m => { if (m.kes != null) S.pasKay(m.kes); }).then(v => S.pasSon(v || "tamam")); y = await u; } else y = await S.rakipPas(i, sure);
+    if (y.tip === "kesildi") { rakipEnerji(); Ses.eyvah(); return buyuk("Kesildi!", false); }
+    Ses.parla(); await buyuk("Harika pas!", true, 700); return sut(y.id, "karsi", { asist: veren });
+  }
+  async function savunNet(s, pz, yerine) {
+    let ilk = true, yan = 1, ortaH = "iska";
+    for (;;) {
+      const m = await Ag.al(x => x.t === "ilet", 25000), biz = id => M.biz.includes(id) ? id : M.biz[0], on = id => M.onlar.includes(id) ? id : M.onlar[0], savlar = l => (l || []).map(biz);
+      if (!m) { Ag.dus("rakip"); cozNisan = null; de(""); return ilk ? yerine ? yerine() : savun(s, pz) : undefined; }
+      if (m.a !== "karar") ilk = false; const P = R.POZ[m.poz];
+      if (m.a === "bitti") { M.g = [+m.g[1] || 0, +m.g[0] || 0]; skor(); return; }
+      if (m.a === "yazi") { de(""); (m.iyi ? Ses.parla : Ses.eyvah)(); await buyuk(String(m.y), !!m.iyi, 1200); }
+      if (m.a === "karar") { sahneAc(`${m.poz === "dar" ? K[on(m.vuran)].ad + " kanatta" : m.ad}`, false); S.sutSahnesi(on(m.vuran), M.kaleci, { poz: m.poz, yan: m.yan, sav: savlar(m.sav), hiz: kaos() }); de(`${M.rakip} atağa karar veriyor. Hazır ol!`); }
+      if (m.a === "sutHazir") { const c = K[on(m.vuran)]; sahneAc(`${c.ad}, ${P.ad.toLocaleLowerCase("tr")}`, false); S.sutSahnesi(on(m.vuran), M.kaleci, { poz: m.poz, yan: m.yan, sav: savlar(m.sav), hiz: kaos() }); de(`${M.rakip} nişan alıyor. Top havalanınca gittiği yere dokun!`); }
+      if (m.a === "sut") { S.savDiz(m.s); if (m.sup) buyuk("Süper vuruş!", false, 600); await kurtarUcus({ ...m, vuran: on(m.vuran), no: m.n }); }
+      if (m.a === "kafaHazir") { yan = m.yan; ortaH = "iska"; sahneAc(m.korner ? `korner, ${K[on(m.veren)].ad}` : `${K[on(m.veren)].ad} ortalıyor`, false); S.sutSahnesi(on(m.vuran), M.kaleci, { poz: "kafa", yan, es: enGuclu(M.biz)[0] }); de("Halka tam kapanınca dokun, topu uzaklaştır!"); }
+      if (m.a === "orta") { ortaH = await Promise.race([S.ortaAc(yan, 1.35 - M.zor * .35), new Promise(r => cozNisan = { tip: "uzak", r })]); cozNisan = null; de(""); }
+      if (m.a === "kafa") { // topa daha iyi zamanlayan ulasir
+        if (ortaH !== "iska" && Math.abs(ortaH) < R.ortaPay(M.zor) && Math.abs(ortaH) <= m.hata + .03) { Ag.ilet({ p: 1, no: m.n, son: "uzak" }); S.uzaklastir(yan); await kapti("Uzaklaştırdın!"); }
+        else { de("Kafa vuruyor, köşeye uç!"); await kurtarUcus({ ...m, vuran: on(m.vuran), egri: 0, kafa: true, blok: null, no: m.n }); } }
+      if (m.a === "pasHazir") { sahneAc(`${K[on(m.veren)].ad} pas arıyor`, false); S.pasSahnesi({ veren: on(m.veren), alan: m.alan.map(on), sav: [biz(m.sav)], bizim: false }); de("Pas kime gidiyor? Top ayaktan çıkınca o oyuncuya dokun!"); }
+      if (m.a === "pas") { const p = S.rakipPas(Math.min(2, Math.max(0, m.i | 0)), m.sure); cozNisan = { tip: "kes", r: i => Ag.ilet({ p: 1, no: m.n, kes: i }) }; const y = await p; cozNisan = null; de(""); Ag.ilet({ p: 1, no: m.n, son: y.tip }); if (y.tip === "kesildi") await kapti("Pası kestin!"); else await buyuk("Pas geçti!", false, 600); }
+      if (m.a === "calim") {
+        M.yonler = M.yonler.filter(x => x.no === m.n); sahneAc(`${K[on(m.id)].ad} çalımla geliyor`, false); de("Sahteye kanma! Son fırladığı yana dokun, topu kap."); cozNisan = { tip: "calim" };
+        const y = await S.calimSahnesi({ vuran: on(m.id), sav: [biz(m.sav)], sure: m.sure, rakip: true, ag: { yonler: M.yonler, kay: k => Ag.ilet({ p: 1, no: m.n, kay: k }), karar: t => Ag.ilet({ p: 1, no: m.n, son: t }) } }); cozNisan = null; de("");
+        if (y.tip === "kesildi") await kapti("Topu kaptın!"); else if (y.tip === "faul") { Ses.duduk(); await buyuk("Faul yaptın!", false, 1000); } else await buyuk("Geçti!", false, 600);
+      }
+    }
+  }
+  // kartlarini yollar, rakibinki gelince ikisi birden acilir; rakip dustuyse bilgisayar dizer
+  async function kartlariAc() {
+    const m = M; if (canli()) {
+      M.faz = "bekle"; Ag.yolla({ t: "kart", tur: M.tur, d: M.d, kul: M.kul }); macCiz(); yaz(M.rHazir ? "Kartlar açılıyor..." : `${M.rakip} kartlarını seçiyor...`);
+      const c = await Ag.al(x => x.t === "kart" && x.tur === m.tur, Math.max(0, M.kalan) * 1000 + 15000); if (M !== m) return false;
+      if (c) { let e = 0; const gor = new Set(); M.rKul = c.kul; if (c.kul?.tip === "gazoz") M.e[1] = Math.min(AYAR.enerjiAzami, M.e[1] + R.TAKTIK.gazoz.enerji); M.bot = c.d.map(id => { if (!M.onlar.includes(id) || gor.has(id) || (e += K[id].bedel) > M.e[1]) return null; gor.add(id); return id; }); M.rKaptan = c.kul?.tip === "kaptan" ? c.kul.k : null; }
+      else { Ag.dus("rakip"); botKur(); }
+    } else if (!M.bot.some(Boolean)) botKur();
+    M.acik = []; return true;
+  }
+  let bagT;
+  Ag.dinle((t, m) => {
+    const b = $("baglanti");
+    if (t === "sayac") { clearTimeout(bagT); b.hidden = !m; if (m) b.textContent = m.kim === "rakip" ? `Rakibinin bağlantısı koptu, bekleniyor: ${m.n}` : `Bağlantın koptu, yeniden bağlanılıyor: ${m.n}`; return; }
+    if (t === "parca") { if (m.yon) { if (M) M.yonler.push({ y: m.yon < 0 ? -1 : 1, t: +m.t || 0, no: m.no }); } else parcaF?.(m); return; }
+    if (t === "basla") return netBasla(m);
+    if (app.dataset.ekran === "oda") { if (t === "girdi") return Ag.ben === 0 && odaCiz("bekle"); if (t === "yok") return odaCiz("ana", "Bu kodla açık oda yok. Kodu kontrol et."); if (t === "dolu") return odaCiz("ana", "Bu odada maç başlamış."); if (t === "dustu") return odaCiz("ana", "Bağlantı kurulamadı. Tekrar dene."); return; }
+    if (!M?.net) return;
+    if (t === "dustu") { if (M.faz === "son") { $("bTekrar").disabled = false; $("bTekrar").textContent = "Yeni maç"; $("sonYazi").textContent = "Arkadaşın odadan çıktı."; return; } b.hidden = false; b.textContent = m === "ben" ? "Bağlantın gitti. Maça bilgisayarla devam ediyorsun." : "Rakibin çıktı. Yerine bilgisayar oynuyor."; bagT = setTimeout(() => b.hidden = true, 5000); if (M.faz === "plan") { botKur(); macCiz(); } }
+    if (t === "tekrar" && M.faz === "son") $("sonYazi").textContent = `${M.rakip} rövanş istiyor!`;
+    if (m?.tur !== M.tur) return;
+    if (t === "hazir") { M.rHazir = true; if (M.faz === "plan") { macCiz(); yaz(`${M.rakip} hazır, seni bekliyor.`); Ses.koy(); } }
+    if (t === "gozcu" && M.faz === "plan") { yaz(`${M.rakip} gözcü yolladı, dizilişini görüyor! Son anda değiştir.`); Ses.duduk(); }
+    if (t === "taslak" && M.kul?.tip === "gozcu" && M.faz === "plan") { M.bot = m.d.map(id => M.onlar.includes(id) ? id : null); macCiz(); }
+  });
+  function netBasla(m) {
+    const gecerli = l => Array.isArray(l) && l.length === 5 && new Set(l).size === 5 && l.every(id => K[id]) && l.filter(id => K[id].rol === "kaleci").length === 1; if (!gecerli(m.rakip.kadro)) return Ag.dus("rakip");
+    Ag.temizle(); parcaF = null; $("bTekrar").disabled = false; M = null; macKur({ tohum: m.tohum, rakip: m.rakip, kadro: netKadro });
+  }
+
+  /* ---- oda ekrani ---- */
+  let netKadro = null; const ODA = new URLSearchParams(location.search).get("oda");
+  function odaCiz(hal, uyari = "") {
+    const ilk = app.dataset.ekran !== "oda"; if (ilk) ekran("oda");
+    const kod = Ag.kod, s = $("odaSayfa");
+    s.innerHTML = hal === "bekle" ? `<div class="kurdele">Oda hazır</div><p>Arkadaşına linki yolla ya da bu kodu söyle.</p><output class="kod">${kod}</output><button class="ana" data-is="paylas">Linki paylaş</button><p id="odaYazi" aria-live="polite">Arkadaşın bekleniyor...</p><button class="yan" data-is="vazgec">Vazgeç</button>`
+      : `<div class="kurdele">Arkadaş maçı</div><label>Adın<input id="odaAd" maxlength="12" autocomplete="off" placeholder="Takma ad"></label><label>Oda kodu<input id="odaKod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Arkadaşının kodu"></label><p id="odaYazi" aria-live="polite">${uyari || "Kodun yoksa oda kur, arkadaşını çağır."}</p><div class="iki"><button class="yan" data-is="kur">Oda kur</button><button class="ana" data-is="katil">Katıl</button></div><button class="duz" data-is="vazgec">Geri</button>`;
+    if (hal !== "bekle") { $("odaAd").value = D.ad || ""; $("odaKod").value = /^\d{4}$/.test(ODA || "") ? ODA : ""; }
+    ilk ? S.ev(D.kadro.find(id => K[id]?.rol !== "kaleci") || "kobra") : S.yerles();
+  }
+  $("odaSayfa").onclick = async e => {
+    const is = e.target.closest("[data-is]")?.dataset.is; if (!is) return; Ses.tik(); if (is === "vazgec") return ev();
+    if (is === "paylas") { const link = `${location.origin}${location.pathname}?oda=${Ag.kod}`; try { if (navigator.share) await navigator.share({ title: "Kapak Ligi", text: `Kapak Ligi'nde maç yapalım! Oda kodu: ${Ag.kod}`, url: link }); else { await navigator.clipboard.writeText(link); $("odaYazi").textContent = "Link kopyalandı. Arkadaşına yapıştır."; } } catch (x) { if (x.name !== "AbortError") $("odaYazi").textContent = link; } return; }
+    D.ad = $("odaAd").value.trim().slice(0, 12); kaydet(); let kod = $("odaKod").value.trim(); const dug = [...$("odaSayfa").querySelectorAll("button")];
+    if (is === "katil" && !/^\d{4}$/.test(kod)) { $("odaYazi").textContent = "Dört haneli oda kodunu yaz."; return $("odaKod").focus(); }
+    dug.forEach(b => b.disabled = b.dataset.is !== "vazgec"); $("odaYazi").textContent = is === "kur" ? "Oda kuruluyor..." : "Odaya giriliyor...";
+    netKadro = tamla() ? [...D.kadro] : Kurallar.paket(true); // kutusu olmayana bu mac icin hazir takim
+    try { if (is === "kur") kod = await Ag.kur(); if (app.dataset.ekran === "oda") Ag.gir(kod, { ad: D.ad || "Oyuncu", kadro: netKadro }); } catch { odaCiz("ana", "Sunucuya ulaşılamadı. İnternetini kontrol et."); }
+  };
+
   let cek = null;
   $("sut").addEventListener("pointerdown", e => {
     if (!cozNisan || e.target.closest("button")) return; const tip = cozNisan.tip;
     if (tip === "sut" || tip === "pas") { $("parmak").hidden = true; cek = { n: [[e.clientX, e.clientY, e.timeStamp]] }; return; }
     if (tip === "calim") { S.calimYon(e.clientX); return; }
     if (tip === "uzak") { const h = S.ortaVur(); if (h == null) return; const c = cozNisan; cozNisan = null; Ses.tik(); return c.r(h); }
-    if (tip === "kes") { if (S.pasKes(e.clientX, e.clientY)) Ses.tik(); return; }
+    if (tip === "kes") { const o = S.pasKesen(); if (S.pasKes(e.clientX, e.clientY)) Ses.tik(); if (o == null && S.pasKesen() != null) cozNisan.r?.(S.pasKesen()); return; }
     const p = S.kaledeNokta(e.clientX, e.clientY); if (!p) return; const h = { x: Math.max(-2.6, Math.min(2.6, p.x)), y: Math.max(.3, Math.min(2.3, p.y)) }, c = cozNisan; Ses.tik();
     if (tip === "kafa") { const t = S.ortaVur(); cozNisan = null; if (t == null) return; c.r({ ...h, hata: t }); } else c.r(h);
   });
@@ -364,7 +496,13 @@
     if (cozNisan?.tip === "pas") { p = S.yerdeNokta(b[0], b[1]); S.pasNisan(null); if (p && c.yukari > 25 && p.z < 12) { const z = cozNisan; cozNisan = null; z.r(p); } else $("parmak").hidden = false; return; } if (!cozNisan || !p || c.yukari < 40) { S.nisanGoster(null); if (cozNisan) { $("parmak").hidden = false; $("sutYazi").textContent = "Biraz daha uzun çek: toptan kalenin içine kadar."; } return; } const z = cozNisan; cozNisan = null; z.r({ x: p.x, y: Math.max(.17, p.y), egri: c.egri, hiz: c.hiz }); };
   $("sut").addEventListener("pointerup", birak); addEventListener("pointercancel", () => { if (cek) { cek = null; S.nisanGoster(null); } });
 
+  function bitirNet() {
+    const iyi = M.g[0] > M.g[1], t = (iyi ? ODUL.galibiyet : ODUL.maglubiyet) + M.st.gol * ODUL.gol; D.kapak += t; kaydet(); M.faz = "son"; const v = canli();
+    $("sonBas").textContent = iyi ? "Kazandın!" : "Kaybettin"; $("sonOdul").innerHTML = `<li><span>${iyi ? "Galibiyet" : "Maç"}</span><b>+${iyi ? ODUL.galibiyet : ODUL.maglubiyet}</b></li>${M.st.gol ? `<li><span>${M.st.gol} gol</span><b>+${M.st.gol * ODUL.gol}</b></li>` : ""}<li class="top"><span>Toplam ${D.kapak} kapağın var</span><b>+${t}</b></li>`;
+    $("sonYazi").textContent = v ? `${M.rakip} ile rövanşa var mısın?` : "Arkadaşın maçtan çıktı."; $("bTekrar").textContent = v ? "Rövanş" : "Yeni maç"; saatYaz(); skor(); ekran("son"); S.macSonu(iyi ? M.golcu || M.biz[0] : M.kaleci, iyi); iyi ? Ses.gol() : Ses.eyvah();
+  }
   function bitir() {
+    if (M.net) return bitirNet(); $("bTekrar").textContent = "Yeni maç";
     const iyi = M.g[0] > M.g[1], gorev = R.GOREVLER[M.gorev], tamam = gorev.ok(M), son = D.lig >= R.RAKIPLER.length - 1, l = [[iyi ? "Galibiyet" : "Maç", iyi ? ODUL.galibiyet + D.lig * ODUL.basamak : ODUL.maglubiyet]];
     if (M.st.gol) l.push([`${M.st.gol} gol`, M.st.gol * ODUL.gol]); if (M.st.asist) l.push([`${M.st.asist} asist`, M.st.asist * ODUL.asist]); l.push([gorev.ad, tamam ? ODUL.gorev : 0]);
     const t = l.reduce((a, x) => a + x[1], 0); D.kapak += t; if (iyi) { D.gal = (D.gal || 0) + 1; if (M.lig && !son) D.lig++; } D.mac++; kaydet(); M.faz = "son";
@@ -376,7 +514,7 @@
 
   /* ---- dugmeler ---- */
   const bas = (i, f) => $(i).addEventListener("click", () => { Ses.tik(); f(); });
-  bas("bOkut", () => ar(true)); bas("bEtiketKapat", ev); bas("bDevam", () => kadro()); bas("bEvMac", macKur); bas("bArCik", ev); bas("bDesteAc", desteAc); bas("bHazir", hazir); bas("bTekrar", macKur); bas("bKadroya", () => kadro());
+  bas("bOkut", () => ar(true)); bas("bEtiketKapat", ev); bas("bDevam", () => kadro()); bas("bEvMac", () => macKur()); bas("bArCik", ev); bas("bDesteAc", desteAc); bas("bHazir", hazir); bas("bTekrar", () => { if (!canli()) return D.kadro.length === 5 ? macKur() : ev(); Ag.yolla({ t: "tekrar" }); $("bTekrar").disabled = true; $("sonYazi").textContent = "Rakibin onayı bekleniyor..."; }); bas("bKadroya", () => { Ag.kapat(); $("bTekrar").disabled = false; D.kadro.length === 5 ? kadro() : ev(); }); bas("bArkadas", () => odaCiz("ana"));
   const sesCiz = () => { $("bSes").classList.toggle("kapali", !D.ses); $("bSes").setAttribute("aria-label", D.ses ? "Sesi kapat" : "Sesi aç"); };
   $("bSes").onclick = () => { D.ses = !D.ses; kaydet(); sesCiz(); }; sesCiz();
 
@@ -385,7 +523,7 @@
     try {
       await Promise.race([Promise.all(['600 40px "Baloo 2"', '700 40px "Baloo 2"', '800 40px "Baloo 2"', '400 40px "Titan One"'].map(f => document.fonts.load(f, "Kğş"))), bekle(2500)]);
       await S.kur($("gl"), p => { $("yuk").style.width = 4 + p * 96 + "%"; });
-      if (d?.D) D = d.D; if (d?.M) { M = d.M; turBasla(true); } else if (/[?&]etiket\b/.test(location.search)) etiketAc(); else ev(); // etiket sayfasi yalnizca ?etiket adresinde
+      if (d?.D) D = d.D; if (d?.M) { M = d.M; turBasla(true); } else if (/[?&]etiket\b/.test(location.search)) etiketAc(); else { ev(); if (ODA && Ag.var) odaCiz("ana", "Adını yaz, Katıl'a bas."); } // etiket sayfasi yalnizca ?etiket adresinde
     } catch (e) { console.error(e); $("yukYazi").textContent = "Oyun açılamadı. Bağlantını kontrol edip sayfayı yenile."; }
   }
   window.claude?.hot?.ready ? window.claude.hot.ready(basla) : basla(window.claude?.hot?.data);

@@ -23,7 +23,7 @@ h1{font-size:26px}h2{font-size:30px}
 .logo b{font-weight:400;color:var(--altin)}
 section{position:absolute;inset:0;display:none;flex-direction:column;align-items:center}
 .bas{width:100%;display:flex;align-items:center;min-height:44px;padding:0 72px 0 18px;margin-top:calc(14px + env(safe-area-inset-top));gap:12px;justify-content:space-between}
-[data-ekran=yukle] #yukle,[data-ekran=ev] #ev,[data-ekran=etiketE] #etiketE,[data-ekran=ar] #ar,[data-ekran=paket] #paket,[data-ekran=kadro] #kadro,[data-ekran=mac] #mac,[data-ekran=sut] #sut,[data-ekran=vs] #vs,[data-ekran=son] #son{display:flex}
+[data-ekran=yukle] #yukle,[data-ekran=ev] #ev,[data-ekran=etiketE] #etiketE,[data-ekran=ar] #ar,[data-ekran=paket] #paket,[data-ekran=kadro] #kadro,[data-ekran=mac] #mac,[data-ekran=sut] #sut,[data-ekran=oda] #oda,[data-ekran=vs] #vs,[data-ekran=son] #son{display:flex}
 [data-ekran=yukle] #sahne,[data-ekran=vs] #sahne,[data-ekran=mac] #sahne,[data-ekran=etiketE] #sahne{opacity:0;pointer-events:none}
 #yukle{justify-content:center;gap:20px}#yukle h1{font-size:50px;-webkit-text-stroke-width:10px}
 #yukle p{color:#fff;font-size:18px;font-weight:700;-webkit-text-stroke:4px var(--gece);paint-order:stroke fill}
@@ -177,7 +177,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 
 #bHazir em{font:400 .92em/1.35 var(--baslik);font-style:normal;margin-left:9px;min-width:1.9em;display:inline-block;text-align:center;border-radius:10px;background:#0003;padding:0 5px;font-variant-numeric:tabular-nums}#bHazir em.az{background:#e01a5c;animation:nabiz .5s infinite}
 #atakSure{width:min(62%,250px);height:12px;border-radius:9px;background:var(--gece);border:2px solid #fff;overflow:hidden;margin-top:6px}
 #duyuru{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:8px;background:#0a1a33e0;color:#fff;font:800 24px/1.2 "Baloo 2",sans-serif;text-align:center;padding:20px}#duyuru b{font:400 42px/1.1 var(--baslik);color:var(--altin);animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+#oda label{display:grid;gap:4px;font-weight:800;font-size:16px}#oda input{width:100%;height:50px;border:3px solid #fff;border-radius:16px;background:#fff;color:var(--gece);font:800 20px "Baloo 2",sans-serif;padding:0 14px;user-select:text;-webkit-user-select:text}#oda input::placeholder{color:#5b6a84;font-weight:700;font-size:17px}#oda input:focus-visible{outline:4px solid var(--altin)}#oda p{text-align:center;min-height:1.3em}.kod{font:400 58px/1 var(--baslik);letter-spacing:.12em;padding-left:.12em;text-align:center;color:var(--altin);-webkit-text-stroke:7px var(--gece);paint-order:stroke fill;user-select:text;-webkit-user-select:text}
+#baglanti{position:absolute;left:12px;right:12px;top:calc(50% - 24px);z-index:19;padding:11px 14px;border:3px solid #fff;border-radius:16px;background:var(--gece);color:#fff;font-weight:800;font-size:17px;text-align:center}#baglanti[hidden]{display:none}
 #duyuru[hidden],#sure[hidden],#atakSure[hidden]{display:none}
 @media(max-height:720px){#kadro .alinti{display:none}.buyukce{min-height:58px;font-size:21px}.ana,.yan,.koyu{min-height:52px}.kor{grid-template-rows:minmax(0,1fr) 56px minmax(0,1fr)}.kor .yer{width:min(100%,calc((50cqh - 37px)*.75))}.karsi{font-size:19px}.karsi b.k{font-size:36px}.el .kart .t{font-size:0;padding:1px 0 3px}.el .kart .t b{font-size:12px}.rakip{display:none}.saha{margin-bottom:14px}}
 @media(max-height:680px){#mac .sayfa{gap:6px;padding-top:12px}#mac .el{max-width:300px}#mac .kart .t{font-size:13px;line-height:1.1;padding:1px 0 3px}#mac .kart .t b{display:none}#mac .yer .kart .g{font-size:18px;left:2px;top:0}#mac .yer .kart .e{width:20px;height:20px;font-size:13px;line-height:16px;border-width:2px;right:1px;top:1px}#mac #bHazir{font-size:19px;padding-inline:6px;white-space:nowrap}#bHazir em{margin-left:4px;padding:0 3px}#macYazi{min-height:1.25em;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}#parmak{opacity:1;animation:none}}
+
+#oda .kurdele{white-space:nowrap;font-size:22px;padding-inline:38px}

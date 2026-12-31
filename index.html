@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Kapak Ligi, içecek kutusundan çıkan 3D futbolcularla oynanan telefon oyunu demosu. Oyuncu kutudaki QR'ı kamerayla okutur, AR karakter kutunun yanında belirir, 5 kartlık desteyi açar, kadrosunu kurar ve bota karşı üç koridorlu, hamle bazlı kart futbolu oynar; şutu parmağıyla çeker. Gri fotoğraf stüdyosu, tam boy karakterler, beyaz paneller, nar kırmızısı düğmeler. AR card football game, Clash benzeri taktik futbol.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Titan+One&display=swap">
-<link rel="stylesheet" href="stil.css?v=10">
+<link rel="stylesheet" href="stil.css?v=11">
 </head>
 <body>
 <div id="app" data-ekran="yukle">
@@ -22,8 +22,11 @@
       <div class="kurdele" id="evAd"></div>
       <div class="fikstur" id="evFikstur"></div>
       <button class="ana buyukce" id="bEvMac">Maça çık</button>
+      <button class="yan" id="bArkadas">Arkadaşınla oyna</button>
       <div class="iki" id="evOyun"><button class="yan" id="bDevam">Kadrom</button><button class="koyu" id="bOkut">Kutunu okut</button></div>
     </div></section>
+
+  <section id="oda" data-ust="70"><header class="bas"><h1 class="logo">Kapak <b>Ligi</b></h1></header><div class="sayfa rulo" id="odaSayfa"></div></section>
 
   <section id="etiketE"><h2>Kutu etiketi</h2>
     <canvas id="etiketC" width="900" height="1100"></canvas>
@@ -69,6 +72,7 @@
   <section id="son" data-ust="104"><div class="skor"><span>Sen</span><div class="orta"><strong id="sSon">0 : 0</strong><time class="saat"></time></div><span>Rakip</span></div>
     <div class="sayfa rulo"><h2 class="kurdele" id="sonBas"></h2><ul id="sonOdul"></ul><p id="sonYazi"></p><div class="iki"><button class="yan" id="bKadroya">Kadrom</button><button class="ana" id="bTekrar">Yeni maç</button></div></div></section>
 
+  <p id="baglanti" hidden role="status"></p>
   <div id="duyuru" hidden aria-live="assertive"></div>
 
   <button id="bSes" aria-label="Sesi kapat"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sesDalga" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
@@ -77,10 +81,11 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>window.OYUN_LINKI = /\.(github\.io|githack\.com)$/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/6HCxiGXjrvJhmnpvW9Y6Fh";</script>
-<script src="kurallar.js?v=10"></script>
-<script src="stadyum.js?v=10"></script>
-<script src="karakterler.js?v=10"></script>
-<script src="sahne.js?v=10"></script>
-<script src="oyun.js?v=10"></script>
+<script src="kurallar.js?v=11"></script>
+<script src="stadyum.js?v=11"></script>
+<script src="karakterler.js?v=11"></script>
+<script src="sahne.js?v=11"></script>
+<script src="ag.js?v=11"></script>
+<script src="oyun.js?v=11"></script>
 </body>
 </html>
